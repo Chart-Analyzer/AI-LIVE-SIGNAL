@@ -1,277 +1,141 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="km">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Chart Analyzer — XAUUSD</title>
-  <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QiiQii Live Chart AI Pro</title>
   <style>
-    :root{
-      --bg:#070a10;--panel:#0e1420;--line:#233047;
-      --text:#e8eef9;--muted:#8899b3;--gold:#f6c324;--teal:#22d3ee;
-    }
-    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-    body{margin:0;background:var(--bg);color:var(--text)}
-    .topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);background:#0a0f18;position:sticky;top:0;z-index:10}
-    .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
-    .pill{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
-    .wrap{max-width:560px;margin:0 auto;padding:12px;display:grid;gap:10px}
-    .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
-    .row-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-    h1{margin:0;font-size:20px}
-    .sub{color:var(--muted);font-size:11px;margin-top:3px}
-    .btn-scan{background:var(--gold);color:#111;border:none;border-radius:10px;padding:9px 14px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
-    .tf-row{display:grid;grid-template-columns:92px repeat(5,1fr);gap:5px;align-items:center;margin-top:10px}
-    .tf-lbl{font-size:11px;color:var(--muted);font-weight:700}
-    .tf-btn{background:#0b101a;color:var(--muted);border:1px solid var(--line);border-radius:7px;padding:6px 0;font-size:12px;font-weight:700;cursor:pointer}
-    .tf-btn.active{background:#153652;color:#7dd3fc;border-color:#2563eb}
-    .sync-bar{display:grid;grid-template-columns:86px 1fr auto auto;gap:6px;margin-top:10px}
-    .sym{background:#0b101a;border:1px solid var(--line);border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:var(--gold)}
-    input{background:#0b101a;border:1px solid var(--line);border-radius:9px;padding:8px 10px;color:var(--text);font-size:13px;width:100%}
-    .btn{background:#111927;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:8px 11px;font-size:12px;font-weight:700;cursor:pointer}
-    .nudge{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
-    .nudge button{background:#0b101a;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 0;font-size:12px;cursor:pointer}
-    .nudge button.cur{color:var(--teal);border-color:#0e7490;background:#08202c}
-    .auto-note{margin-top:8px;background:#19160b;border:1px solid #4a3b12;color:#facc15;border-radius:9px;padding:7px 10px;font-size:11px}
-    .chart-box{background:#06090f;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-    .chart-head{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);font-size:12px}
-    #chart{height:340px;width:100%;touch-action:pan-y}
-    .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
-    .kpi{background:#090e17;border:1px solid var(--line);border-radius:9px;padding:8px}
-    .kpi .l{font-size:10px;color:var(--muted)}.kpi .v{font-size:13px;font-weight:700;margin-top:2px}
-    .result{margin-top:10px;background:#090e17;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;white-space:pre-wrap}
-    .sig-tag{display:inline-block;padding:3px 9px;border-radius:6px;font-weight:800;font-size:11px}
-    .BUY{background:rgba(22,163,74,.2);color:#4ade80}.SELL{background:rgba(239,68,68,.2);color:#f87171}.WAIT{background:rgba(246,195,36,.2);color:#facc15}
+    :root { --bg:#0b0f17; --card:#131a26; --line:#233046; --txt:#e6edf7; --mut:#94a3b8; --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--txt); }
+    .wrap { max-width:1080px; margin:0 auto; padding:12px; display:grid; gap:12px; }
+    .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--card); border:1px solid var(--line); padding:10px; border-radius:12px; }
+    select,button,input { background:#0d131d; color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:14px; }
+    button.primary { background:#2563eb; border-color:#3b82f6; font-weight:600; cursor:pointer; }
+    .grid { display:grid; grid-template-columns:2fr 1fr; gap:12px; }
+    @media (max-width:860px) { .grid { grid-template-columns:1fr; } }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+    #tv_chart { width:100%; height:500px; }
+    .box { padding:12px; display:grid; gap:8px; }
+    .badge { display:inline-block; padding:4px 10px; border-radius:999px; font-weight:700; font-size:13px; background:#1e293b; }
+    .BUY { background:rgba(34,197,94,.18); color:var(--ok); }
+    .SELL { background:rgba(239,68,68,.18); color:var(--bad); }
+    .NO_TRADE { background:rgba(245,158,11,.18); color:var(--warn); }
+    pre { margin:0; background:#0b0f17; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:12px; overflow:auto; max-height:240px; }
+    .row { display:flex; justify-content:space-between; gap:8px; font-size:14px; border-bottom:1px solid rgba(255,255,255,.06); padding:6px 0; }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="brand">☰ Chart Analyzer <span class="pill">XAU/USD</span></div>
-    <button class="btn" onclick="fitChart()">Reset Zoom</button>
-  </div>
-
   <div class="wrap">
-    <div class="card">
-      <div class="row-hd">
-        <div>
-          <h1>Live Chart</h1>
-          <div class="sub">XAUUSD • Worker AI Scanner</div>
+    <div class="bar">
+      <select id="symbol">
+        <option value="OANDA:XAUUSD" data-api="XAUUSD">XAUUSD (Gold)</option>
+        <option value="BINANCE:BTCUSDT" data-api="BTCUSDT">BTCUSDT (BTC)</option>
+      </select>
+      <select id="interval">
+        <option value="15">M15</option>
+        <option value="60">H1</option>
+        <option value="240" selected>H4</option>
+      </select>
+      <input id="workerUrl" type="url" placeholder="https://your-worker.workers.dev" style="flex:1;min-width:220px;" />
+      <button class="primary" id="scanBtn">Scan AI Signal</button>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <div id="tv_chart"></div>
+      </div>
+
+      <div class="panel box">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span id="sigBadge" class="badge NO_TRADE">WAIT / NO_TRADE</span>
+          <span id="clock" style="font-size:12px;color:var(--mut);">GMT+7</span>
         </div>
-        <button class="btn-scan" onclick="fullLiveScan()">⚡ FULL LIVE SCAN</button>
+        <div class="row"><span>Confluence</span><strong id="conf">-</strong></div>
+        <div class="row"><span>HTF / LTF</span><strong id="mtf">-</strong></div>
+        <div class="row"><span>Entry Zone</span><strong id="entry">-</strong></div>
+        <div class="row"><span>SL</span><strong id="sl">-</strong></div>
+        <div class="row"><span>TP1 / TP2 / TP3</span><strong id="tps">-</strong></div>
+        <div class="row"><span>R:R</span><strong id="rr">-</strong></div>
+        <div style="font-size:12px;color:var(--mut);" id="inv">Invalidation: -</div>
+        <pre id="raw">{}</pre>
       </div>
-
-      <div class="tf-row" id="entryTf">
-        <span class="tf-lbl">ENTRY TF:</span>
-        <button class="tf-btn" data-tf="M5">M5</button>
-        <button class="tf-btn active" data-tf="M15">M15</button>
-        <button class="tf-btn" data-tf="M30">M30</button>
-        <button class="tf-btn" data-tf="H1">H1</button>
-        <button class="tf-btn" data-tf="H4">H4</button>
-      </div>
-
-      <div class="tf-row" id="macroTf">
-        <span class="tf-lbl">MACRO HTF:</span>
-        <button class="tf-btn" data-tf="M5">M5</button>
-        <button class="tf-btn" data-tf="M15">M15</button>
-        <button class="tf-btn" data-tf="M30">M30</button>
-        <button class="tf-btn" data-tf="H1">H1</button>
-        <button class="tf-btn active" data-tf="H4">H4</button>
-      </div>
-
-      <div class="sync-bar">
-        <div class="sym">XAUUSD</div>
-        <input id="priceInput" type="number" step="0.01" placeholder="តម្លៃ (ទាញក៏បាន / វាយក៏បាន)" />
-        <button class="btn" onclick="syncPrice()">↻ Sync</button>
-        <button class="btn" onclick="clearPrice()">✕</button>
-      </div>
-
-      <div class="nudge">
-        <button onclick="nudge(-5)">-5.0</button>
-        <button onclick="nudge(-1)">-1.0</button>
-        <button class="cur" onclick="syncPrice()">● Current</button>
-        <button onclick="nudge(1)">+1.0</button>
-        <button onclick="nudge(5)">+5.0</button>
-      </div>
-
-      <div class="auto-note" id="statusBar">▲ កំពុងភ្ជាប់ទៅ Cloudflare Worker...</div>
-    </div>
-
-    <div class="chart-box">
-      <div class="chart-head">
-        <span>🟡 Gold Spot • <strong id="hdrPx">--</strong></span>
-        <span id="hdrMeta" style="color:var(--muted)">M15 / H4</span>
-      </div>
-      <div id="chart"></div>
-    </div>
-
-    <div class="card">
-      <div class="row-hd" style="align-items:center">
-        <strong>Signal & Indicators</strong>
-        <span class="sig-tag WAIT" id="sigTag">WAIT</span>
-      </div>
-      <div class="kpi-grid">
-        <div class="kpi"><div class="l">RSI (14)</div><div class="v" id="kRsi">--</div></div>
-        <div class="kpi"><div class="l">EMA 20</div><div class="v" id="kEma20">--</div></div>
-        <div class="kpi"><div class="l">EMA 50</div><div class="v" id="kEma50">--</div></div>
-        <div class="kpi"><div class="l">ATR (14)</div><div class="v" id="kAtr">--</div></div>
-      </div>
-      <div class="result" id="sigText">ចុច "FULL LIVE SCAN" ដើម្បីទាញ Signal ពី Worker។</div>
     </div>
   </div>
 
-<script>
-const API_BASE = "https://ai.xingxuongg168.workers.dev";
-let entryTf = "M15", macroTf = "H4";
-let currentPrice = null;
-let lastCandle = null;
+  <script src="https://s3.tradingview.com/tv.js"></script>
+  <script>
+    const symbolEl = document.getElementById("symbol");
+    const intervalEl = document.getElementById("interval");
+    const workerEl = document.getElementById("workerUrl");
+    const savedUrl = localStorage.getItem("qii_worker_url") || "";
+    if (savedUrl) workerEl.value = savedUrl;
 
-const chartEl = document.getElementById("chart");
-const chart = LightweightCharts.createChart(chartEl, {
-  height: 340,
-  width: chartEl.clientWidth || 520,
-  layout: { background: { color: "#06090f" }, textColor: "#7c8fa8" },
-  grid: { vertLines: { color: "#162033" }, horzLines: { color: "#162033" } },
-  rightPriceScale: { borderColor: "#233047" },
-  timeScale: { borderColor: "#233047", timeVisible: true, secondsVisible: false },
-  handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
-  handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true },
-});
-
-const candleSeries = chart.addCandlestickSeries({
-  upColor: "#16a34a", downColor: "#ef4444",
-  borderUpColor: "#16a34a", borderDownColor: "#ef4444",
-  wickUpColor: "#16a34a", wickDownColor: "#ef4444",
-});
-
-const volumeSeries = chart.addHistogramSeries({
-  priceFormat: { type: "volume" },
-  priceScaleId: "",
-  scaleMargins: { top: 0.82, bottom: 0 },
-});
-
-new ResizeObserver(() => {
-  chart.applyOptions({ width: chartEl.clientWidth || 520 });
-}).observe(chartEl);
-
-function fitChart() {
-  chart.timeScale().fitContent();
-}
-
-function bindTfGroup(id, setter) {
-  document.querySelectorAll(`#${id} .tf-btn`).forEach(btn => {
-    btn.onclick = () => {
-      document.querySelectorAll(`#${id} .tf-btn`).forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      setter(btn.dataset.tf);
-      document.getElementById("hdrMeta").textContent = `${entryTf} / ${macroTf}`;
-      syncPrice();
-    };
-  });
-}
-bindTfGroup("entryTf", v => entryTf = v);
-bindTfGroup("macroTf", v => macroTf = v);
-
-function applyCandles(candles) {
-  if (!Array.isArray(candles) || !candles.length) return;
-  candleSeries.setData(candles.map(c => ({
-    time: c.time, open: c.open, high: c.high, low: c.low, close: c.close
-  })));
-  volumeSeries.setData(candles.map(c => ({
-    time: c.time,
-    value: c.value || 100,
-    color: c.close >= c.open ? "rgba(22,163,74,.35)" : "rgba(239,68,68,.35)"
-  })));
-  lastCandle = { ...candles[candles.length - 1] };
-  fitChart();
-}
-
-function applyTickPrice(px, note) {
-  const price = +Number(px).toFixed(2);
-  currentPrice = price;
-  document.getElementById("priceInput").value = price;
-  document.getElementById("hdrPx").textContent = price.toFixed(2);
-
-  if (lastCandle) {
-    const nowBucket = Math.floor(Date.now() / 1000);
-    const bucket = nowBucket - (nowBucket % 60);
-    if (bucket > lastCandle.time) {
-      lastCandle = { time: bucket, open: lastCandle.close, high: price, low: price, close: price };
-    } else {
-      lastCandle.high = Math.max(lastCandle.high, price);
-      lastCandle.low = Math.min(lastCandle.low, price);
-      lastCandle.close = price;
+    function mountChart() {
+      document.getElementById("tv_chart").innerHTML = "";
+      new TradingView.widget({
+        container_id: "tv_chart",
+        autosize: true,
+        symbol: symbolEl.value,
+        interval: intervalEl.value,
+        timezone: "Asia/Bangkok",
+        theme: "dark",
+        style: "1",
+        locale: "en",
+        hide_side_toolbar: false,
+        allow_symbol_change: true
+      });
     }
-    candleSeries.update(lastCandle);
-  }
-  if (note) document.getElementById("statusBar").textContent = note;
-}
 
-function nudge(delta) {
-  const base = Number(document.getElementById("priceInput").value) || currentPrice;
-  if (!base) return;
-  applyTickPrice(base + delta, `▲ កែតម្លៃសាកល្បង: ${(base + delta).toFixed(2)}`);
-}
-
-function clearPrice() {
-  document.getElementById("priceInput").value = "";
-}
-
-function renderIndicators(ind) {
-  if (!ind) return;
-  document.getElementById("kRsi").textContent = ind.rsi14 ?? "--";
-  document.getElementById("kEma20").textContent = ind.ema20 ?? "--";
-  document.getElementById("kEma50").textContent = ind.ema50 ?? "--";
-  document.getElementById("kAtr").textContent = ind.atr14 ?? "--";
-}
-
-async function syncPrice() {
-  try {
-    document.getElementById("statusBar").textContent = "⏳ កំពុងទាញពី Worker...";
-    const res = await fetch(`${API_BASE}/api/scan?tf=${encodeURIComponent(entryTf)}`);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Worker error");
-
-    if (Array.isArray(data.candles) && data.candles.length) {
-      applyCandles(data.candles);
+    function updateClock() {
+      const now = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Bangkok", hour12: false });
+      document.getElementById("clock").textContent = "GMT+7 " + now;
     }
-    const px = data?.indicators?.last ?? data?.signal?.entry;
-    if (px) {
-      currentPrice = +Number(px).toFixed(2);
-      document.getElementById("priceInput").value = currentPrice;
-      document.getElementById("hdrPx").textContent = currentPrice.toFixed(2);
+
+    async function runScan() {
+      const base = workerEl.value.trim().replace(/\/+$/, "");
+      if (!base) return alert("ដាក់ Worker URL ជាមុនសិន");
+      localStorage.setItem("qii_worker_url", base);
+
+      const apiSymbol = symbolEl.selectedOptions[0].dataset.api;
+      const btn = document.getElementById("scanBtn");
+      btn.disabled = true;
+      btn.textContent = "Scanning...";
+
+      try {
+        const res = await fetch(`${base}/analyze`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ symbol: apiSymbol, timeframe: intervalEl.value })
+        });
+        const data = await res.json();
+        const sig = data.signal || "NO_TRADE";
+        const badge = document.getElementById("sigBadge");
+        badge.textContent = sig;
+        badge.className = "badge " + (["BUY", "SELL"].includes(sig) ? sig : "NO_TRADE");
+
+        document.getElementById("conf").textContent = (data.confluence ?? "-") + "%";
+        document.getElementById("mtf").textContent = `${data.htfBias || "-"} / ${data.ltfBias || "-"}`;
+        document.getElementById("entry").textContent = Array.isArray(data.entryZone) ? data.entryZone.join(" - ") : "-";
+        document.getElementById("sl").textContent = data.sl ?? "-";
+        document.getElementById("tps").textContent = `${data.tp1 ?? "-"} / ${data.tp2 ?? "-"} / ${data.tp3 ?? "-"}`;
+        document.getElementById("rr").textContent = data.rr ?? "-";
+        document.getElementById("inv").textContent = "Invalidation: " + (data.invalidation || "-");
+        document.getElementById("raw").textContent = JSON.stringify(data, null, 2);
+      } catch (e) {
+        document.getElementById("raw").textContent = "Error: " + e.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Scan AI Signal";
+      }
     }
-    renderIndicators(data.indicators);
-    document.getElementById("statusBar").textContent =
-      `▲ Live (${data.source || "worker"}) • ${entryTf}/${macroTf}`;
-    return data;
-  } catch (err) {
-    document.getElementById("statusBar").textContent = `⚠️ ${err.message}`;
-    return null;
-  }
-}
 
-async function fullLiveScan() {
-  const data = await syncPrice();
-  const tag = document.getElementById("sigTag");
-  const out = document.getElementById("sigText");
-  if (!data?.signal) {
-    tag.textContent = "WAIT";
-    tag.className = "sig-tag WAIT";
-    out.textContent = "មិនអាចទាញ Signal បានទេ។ សូមពិនិត្យ Worker logs ឬ GEMINI_API_KEY។";
-    return;
-  }
-  const s = data.signal;
-  tag.textContent = s.action || "WAIT";
-  tag.className = `sig-tag ${s.action || "WAIT"}`;
-  out.textContent = JSON.stringify({
-    timeframe: `${entryTf}/${macroTf}`,
-    source: data.source,
-    ...s,
-  }, null, 2);
-}
-
-syncPrice();
-setInterval(syncPrice, 30000);
-</script>
+    symbolEl.addEventListener("change", mountChart);
+    intervalEl.addEventListener("change", mountChart);
+    document.getElementById("scanBtn").addEventListener("click", runScan);
+    setInterval(updateClock, 1000);
+    updateClock();
+    mountChart();
+  </script>
 </body>
 </html>
