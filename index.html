@@ -3,37 +3,159 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QiiQii Live Chart AI Pro</title>
+  <title>QiiQii Live Chart AI Pro — Modern Signal Card</title>
   <style>
-    :root { --bg:#0b0f17; --card:#131a26; --line:#233046; --txt:#e6edf7; --mut:#94a3b8; --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b; --acc:#2563eb; }
+    :root {
+      --bg:#070b14; --card:#0f1624; --line:#1f2c44; --txt:#f1f5f9; --mut:#94a3b8;
+      --ok:#10b981; --ok-glow:rgba(16,185,129,.28);
+      --bad:#ef4444; --bad-glow:rgba(239,68,68,.28);
+      --warn:#f59e0b; --warn-glow:rgba(245,158,11,.22);
+      --acc:#6366f1; --acc2:#3b82f6;
+    }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--txt); }
-    .wrap { max-width:1180px; margin:0 auto; padding:12px; display:grid; gap:12px; }
-    .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--card); border:1px solid var(--line); padding:10px; border-radius:12px; }
-    select,button,input { background:#0d131d; color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:14px; }
-    button.primary { background:var(--acc); border-color:#3b82f6; font-weight:700; cursor:pointer; }
-    button { cursor:pointer; }
+    body {
+      margin:0; font-family:system-ui,-apple-system,sans-serif; color:var(--txt);
+      background:radial-gradient(circle at top right,#111d36 0%,var(--bg) 45%);
+    }
+    .wrap { max-width:1200px; margin:0 auto; padding:12px; display:grid; gap:12px; }
+    .bar {
+      display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+      background:rgba(15,22,36,.85); backdrop-filter:blur(10px);
+      border:1px solid var(--line); padding:10px; border-radius:14px;
+    }
+    select,button,input {
+      background:#0a101d; color:var(--txt); border:1px solid var(--line);
+      border-radius:10px; padding:8px 11px; font-size:14px;
+    }
+    button { cursor:pointer; transition:.15s ease; }
+    button:hover:not(:disabled) { border-color:#4f6a99; transform:translateY(-1px); }
+    button.primary {
+      background:linear-gradient(135deg,var(--acc),var(--acc2));
+      border-color:rgba(129,140,248,.6); font-weight:700;
+      box-shadow:0 6px 18px rgba(59,130,246,.28);
+    }
     button:disabled { opacity:.5; cursor:not-allowed; }
-    .grid { display:grid; grid-template-columns:1.85fr 1fr; gap:12px; }
-    @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
-    .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
-    #tv_chart { width:100%; height:520px; }
-    .box { padding:12px; display:grid; gap:8px; }
-    .badge { display:inline-block; padding:4px 10px; border-radius:999px; font-weight:700; font-size:13px; }
-    .BUY { background:rgba(34,197,94,.18); color:var(--ok); }
-    .SELL { background:rgba(239,68,68,.18); color:var(--bad); }
-    .NO_TRADE,.DATA_UNAVAILABLE,.NEWS_LOCK { background:rgba(245,158,11,.18); color:var(--warn); }
-    .gate { display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-radius:8px; background:#0d131d; border:1px solid var(--line); font-size:12px; }
-    .gate.ok { border-color:rgba(34,197,94,.45); color:var(--ok); }
-    .gate.err { border-color:rgba(239,68,68,.55); color:var(--bad); }
-    .gate.warn { border-color:rgba(245,158,11,.55); color:var(--warn); }
+    .tf-box {
+      background:rgba(15,22,36,.85); border:1px solid var(--line);
+      border-radius:14px; padding:12px; display:grid; gap:10px;
+    }
+    .tf-label { font-size:11px; letter-spacing:.09em; color:var(--mut); font-weight:700; text-transform:uppercase; }
+    .tf-pills { display:flex; flex-wrap:wrap; gap:6px; }
+    .tf-btn {
+      padding:7px 12px; border-radius:10px; font-size:13px; font-weight:700;
+      background:#0a101d; border:1px solid var(--line); color:var(--txt);
+    }
+    .tf-btn.active {
+      border-color:#818cf8; background:rgba(99,102,241,.24); color:#e0e7ff;
+      box-shadow:0 0 0 1px rgba(129,140,248,.35), 0 0 16px rgba(99,102,241,.22);
+    }
+    .grid { display:grid; grid-template-columns:1.75fr 1.05fr; gap:12px; }
+    @media (max-width:920px) { .grid { grid-template-columns:1fr; } }
+    .panel {
+      background:rgba(15,22,36,.9); border:1px solid var(--line);
+      border-radius:16px; overflow:hidden;
+    }
+    #tv_chart { width:100%; height:540px; }
+    .box { padding:12px; display:grid; gap:10px; }
+
+    /* MODERN SIGNAL CARD */
+    .sig-card {
+      position:relative; overflow:hidden; border-radius:16px; padding:14px;
+      background:linear-gradient(155deg,#131d31 0%,#0b111e 100%);
+      border:1px solid rgba(148,163,184,.22);
+      box-shadow:0 12px 32px rgba(0,0,0,.38);
+      display:grid; gap:11px;
+    }
+    .sig-card::before {
+      content:""; position:absolute; inset:0 0 auto 0; height:3px;
+      background:linear-gradient(90deg,var(--warn),transparent);
+    }
+    .sig-card.buy {
+      border-color:rgba(16,185,129,.45);
+      box-shadow:0 12px 34px rgba(16,185,129,.12);
+    }
+    .sig-card.buy::before { background:linear-gradient(90deg,var(--ok),#34d399,transparent); }
+    .sig-card.sell {
+      border-color:rgba(239,68,68,.45);
+      box-shadow:0 12px 34px rgba(239,68,68,.12);
+    }
+    .sig-card.sell::before { background:linear-gradient(90deg,var(--bad),#fb7185,transparent); }
+
+    .sig-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+    .sig-pair { font-size:20px; font-weight:800; letter-spacing:.02em; line-height:1.1; }
+    .sig-sub { font-size:11px; color:var(--mut); margin-top:4px; }
+    .sig-pill {
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 12px; border-radius:999px; font-size:12px; font-weight:800; letter-spacing:.05em;
+      background:rgba(245,158,11,.15); color:var(--warn); border:1px solid rgba(245,158,11,.35);
+    }
+    .sig-pill.BUY { background:rgba(16,185,129,.16); color:#34d399; border-color:rgba(16,185,129,.45); }
+    .sig-pill.SELL { background:rgba(239,68,68,.16); color:#fb7185; border-color:rgba(239,68,68,.45); }
+    .sig-dot { width:7px; height:7px; border-radius:50%; background:currentColor; animation:pulse 1.6s infinite; }
+    @keyframes pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.45; transform:scale(.75); } }
+
+    .conf-wrap { display:grid; gap:5px; }
+    .conf-row { display:flex; justify-content:space-between; font-size:11px; color:var(--mut); }
+    .conf-bar { height:7px; border-radius:999px; background:#09101c; overflow:hidden; border:1px solid rgba(255,255,255,.06); }
+    .conf-fill { height:100%; width:0%; border-radius:999px; transition:width .4s ease; background:linear-gradient(90deg,var(--warn),#fbbf24); }
+    .sig-card.buy .conf-fill { background:linear-gradient(90deg,#059669,#34d399); }
+    .sig-card.sell .conf-fill { background:linear-gradient(90deg,#dc2626,#fb7185); }
+
+    .chips { display:flex; flex-wrap:wrap; gap:5px; }
+    .chip {
+      font-size:10px; font-weight:700; padding:3px 7px; border-radius:6px;
+      background:#0a101d; border:1px solid var(--line); color:var(--mut);
+    }
+    .chip.BULL { color:#34d399; border-color:rgba(16,185,129,.45); background:rgba(16,185,129,.12); }
+    .chip.BEAR { color:#fb7185; border-color:rgba(239,68,68,.45); background:rgba(239,68,68,.12); }
+
+    .lv-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .lv-box {
+      background:rgba(7,11,20,.72); border:1px solid rgba(255,255,255,.08);
+      border-radius:12px; padding:9px 10px;
+    }
+    .lv-box small { display:block; font-size:10px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); margin-bottom:3px; }
+    .lv-box strong { font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; }
+    .lv-box.sl strong { color:#fb7185; }
+    .lv-box.entry strong { color:#93c5fd; }
+
+    .tp-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+    .tp-box {
+      background:rgba(16,185,129,.08); border:1px solid rgba(16,185,129,.22);
+      border-radius:10px; padding:7px 8px; text-align:center;
+    }
+    .tp-box small { display:block; font-size:10px; color:#6ee7b7; font-weight:700; }
+    .tp-box strong { font-size:13px; font-weight:800; font-variant-numeric:tabular-nums; }
+
+    .sig-foot { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:11px; color:var(--mut); }
+    .rr-tag {
+      padding:3px 8px; border-radius:999px; font-weight:800; font-size:11px;
+      background:rgba(99,102,241,.2); color:#c7d2fe; border:1px solid rgba(129,140,248,.4);
+    }
+    .sig-warn {
+      font-size:11px; color:#fde68a; background:rgba(245,158,11,.12);
+      border:1px solid rgba(245,158,11,.3); border-radius:10px; padding:6px 9px;
+    }
+    .sig-actions { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+    .sig-actions button { padding:8px; font-size:12px; font-weight:700; }
+
+    .gate {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:8px 10px; border-radius:10px; background:#0a101d; border:1px solid var(--line); font-size:12px;
+    }
+    .gate.ok { border-color:rgba(16,185,129,.45); color:#34d399; }
+    .gate.err { border-color:rgba(239,68,68,.55); color:#fb7185; }
+    .gate.warn { border-color:rgba(245,158,11,.5); color:#fbbf24; }
     .pillars { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
-    .pillar { display:flex; justify-content:space-between; align-items:center; background:#0d131d; border:1px solid var(--line); border-radius:8px; padding:6px 8px; font-size:12px; }
+    .pillar {
+      display:flex; justify-content:space-between; align-items:center;
+      background:#0a101d; border:1px solid var(--line); border-radius:9px; padding:6px 8px; font-size:12px;
+    }
     .pillar select { padding:4px 6px; font-size:12px; }
-    .row { display:flex; justify-content:space-between; gap:8px; font-size:13px; border-bottom:1px solid rgba(255,255,255,.06); padding:5px 0; }
-    .actions { display:flex; gap:8px; flex-wrap:wrap; }
-    .actions button { flex:1; min-width:120px; }
-    pre { margin:0; background:#0b0f17; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:11px; overflow:auto; max-height:220px; }
+    pre {
+      margin:0; background:#070b14; border:1px solid var(--line);
+      border-radius:10px; padding:10px; font-size:11px; overflow:auto; max-height:190px;
+    }
   </style>
 </head>
 <body>
@@ -43,17 +165,20 @@
         <option value="OANDA:XAUUSD" data-api="XAUUSD" data-smt="TVC:DXY">XAUUSD (SMT: DXY)</option>
         <option value="BINANCE:BTCUSDT" data-api="BTCUSDT" data-smt="BINANCE:ETHUSDT">BTCUSDT (SMT: ETH)</option>
       </select>
-      <select id="interval">
-        <option value="5">M5</option>
-        <option value="15">M15</option>
-        <option value="60">H1</option>
-        <option value="240" selected>H4</option>
-      </select>
       <input id="workerUrl" type="url" value="https://ai.xingxuongg168.workers.dev" style="flex:1;min-width:220px;" />
-      <button id="checkOhlcBtn" type="button">Check /ohlc</button>
-      <button id="checkNewsBtn" type="button">Check /news</button>
       <button id="presetBtn" type="button">Preset 7-Pillar</button>
-      <button class="primary" id="scanBtn" type="button" disabled>Scan 7-Pillar</button>
+      <button class="primary" id="scanBtn" type="button">Auto-Check & Scan</button>
+    </div>
+
+    <div class="tf-box">
+      <div>
+        <div class="tf-label">Timeframe of the Entry Chart</div>
+        <div class="tf-pills" id="entryTfPills"></div>
+      </div>
+      <div>
+        <div class="tf-label">Macro TF (HTF Bias & Structure)</div>
+        <div class="tf-pills" id="macroTfPills"></div>
+      </div>
     </div>
 
     <div class="grid">
@@ -62,19 +187,56 @@
       </div>
 
       <div class="panel box">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span id="sigBadge" class="badge NO_TRADE">NO_TRADE</span>
-          <span id="clock" style="font-size:12px;color:var(--mut);">GMT+7</span>
+        <!-- MODERN SIGNAL CARD -->
+        <div id="sigCard" class="sig-card">
+          <div class="sig-head">
+            <div>
+              <div class="sig-pair" id="cardPair">XAUUSD</div>
+              <div class="sig-sub" id="cardSub">Entry M15 / Macro H4 • GMT+7 <span id="clock">--:--:--</span></div>
+            </div>
+            <span id="sigPill" class="sig-pill NO_TRADE"><span class="sig-dot"></span><span id="sigPillText">NO_TRADE</span></span>
+          </div>
+
+          <div class="conf-wrap">
+            <div class="conf-row"><span>AI Confluence</span><strong id="cardConfText">0% (0/7)</strong></div>
+            <div class="conf-bar"><div id="confFill" class="conf-fill"></div></div>
+          </div>
+
+          <div class="chips" id="pillarChips"></div>
+
+          <div class="lv-grid">
+            <div class="lv-box entry"><small>Entry Zone</small><strong id="cardEntry">-</strong></div>
+            <div class="lv-box sl"><small>Stop Loss (SL)</small><strong id="cardSl">-</strong></div>
+          </div>
+
+          <div class="tp-grid">
+            <div class="tp-box"><small>TP1</small><strong id="cardTp1">-</strong></div>
+            <div class="tp-box"><small>TP2</small><strong id="cardTp2">-</strong></div>
+            <div class="tp-box"><small>TP3</small><strong id="cardTp3">-</strong></div>
+          </div>
+
+          <div class="sig-foot">
+            <span id="cardInv">Invalidation: -</span>
+            <span class="rr-tag" id="cardRr">R:R -</span>
+          </div>
+
+          <div id="cardWarn" class="sig-warn" style="display:none;"></div>
+
+          <div class="sig-actions">
+            <button id="copySignalBtn" type="button">Copy</button>
+            <button id="saveBtn" type="button" disabled>Save</button>
+            <button id="alertBtn" type="button" disabled>Telegram</button>
+          </div>
         </div>
 
-        <div id="ohlcGate" class="gate err">
-          <span>OHLC Gate: NOT CHECKED</span>
-          <strong id="candleCount">0 candles</strong>
+        <div id="ohlcGate" class="gate warn">
+          <span>OHLC Gate (Entry + Macro): AUTO ON SCAN</span>
+          <strong id="candleCount">0 / 0</strong>
         </div>
 
         <div id="newsGate" class="gate warn">
-          <span>News Gate (GMT+7): NOT CHECKED</span>
-          <strong id="newsStatus">PENDING</strong>
+          <span>News Gate (GMT+7): AUTO ON SCAN</span>
+          <strong id="newsStatus">AUTO</strong>
         </div>
 
         <div class="pillars" id="pillars">
@@ -87,19 +249,6 @@
           <div class="pillar" style="grid-column:1/-1;"><span>CISD (Delivery Shift)</span><select data-k="CISD"><option value="OFF">OFF</option><option value="BULL">BULL</option><option value="BEAR">BEAR</option></select></div>
         </div>
 
-        <div class="row"><span>Confluence / Score</span><strong id="conf">-</strong></div>
-        <div class="row"><span>OHLC Source</span><strong id="ohlcSrc">-</strong></div>
-        <div class="row"><span>Entry Zone</span><strong id="entry">-</strong></div>
-        <div class="row"><span>SL</span><strong id="sl">-</strong></div>
-        <div class="row"><span>TP1 / TP2 / TP3</span><strong id="tps">-</strong></div>
-        <div class="row"><span>R:R</span><strong id="rr">-</strong></div>
-        <div style="font-size:12px;color:var(--mut);" id="inv">Invalidation: -</div>
-
-        <div class="actions">
-          <button id="saveBtn" type="button" disabled>Save Signal</button>
-          <button id="alertBtn" type="button" disabled>Send Telegram</button>
-        </div>
-
         <pre id="raw">{}</pre>
       </div>
     </div>
@@ -109,11 +258,23 @@
   <script>
     const DEFAULT_WORKER = "https://ai.xingxuongg168.workers.dev";
     const PILLARS = ["ICT", "MSNR", "SMC", "CRT", "SMT", "LIQ", "CISD"];
+    const TF_LIST = [
+      { label: "M5", tv: "5", api: "5" },
+      { label: "M15", tv: "15", api: "15" },
+      { label: "M30", tv: "30", api: "30" },
+      { label: "H1", tv: "60", api: "60" },
+      { label: "H4", tv: "240", api: "240" },
+      { label: "D1", tv: "1D", api: "1440" },
+      { label: "W1", tv: "1W", api: "10080" },
+    ];
     const MIN_CANDLES = 20;
     const NEWS_WINDOW_MS = 30 * 60 * 1000;
 
+    let entryTf = "M15";
+    let macroTf = "H4";
+    let lastResult = null;
+
     const symbolEl = document.getElementById("symbol");
-    const intervalEl = document.getElementById("interval");
     const workerEl = document.getElementById("workerUrl");
     const scanBtn = document.getElementById("scanBtn");
     const saveBtn = document.getElementById("saveBtn");
@@ -123,28 +284,51 @@
 
     workerEl.value = localStorage.getItem("qii_ai_worker_url") || DEFAULT_WORKER;
 
-    let verifiedOhlc = null;
-    let newsState = { checked: false, blocked: false, event: null };
-    let lastResult = null;
-
     function getBaseUrl() {
       const base = (workerEl.value || DEFAULT_WORKER).trim().replace(/\/+$/, "");
       localStorage.setItem("qii_ai_worker_url", base);
       return base;
     }
 
+    function getTfMeta(label) {
+      return TF_LIST.find((t) => t.label === label) || TF_LIST[1];
+    }
+
+    function renderTfPills() {
+      const entryWrap = document.getElementById("entryTfPills");
+      const macroWrap = document.getElementById("macroTfPills");
+      entryWrap.innerHTML = "";
+      macroWrap.innerHTML = "";
+      TF_LIST.forEach((tf) => {
+        const b1 = document.createElement("button");
+        b1.type = "button";
+        b1.className = "tf-btn" + (tf.label === entryTf ? " active" : "");
+        b1.textContent = tf.label;
+        b1.onclick = () => { entryTf = tf.label; renderTfPills(); mountChart(); renderChips(); };
+        entryWrap.appendChild(b1);
+
+        const b2 = document.createElement("button");
+        b2.type = "button";
+        b2.className = "tf-btn" + (tf.label === macroTf ? " active" : "");
+        b2.textContent = tf.label;
+        b2.onclick = () => { macroTf = tf.label; renderTfPills(); renderChips(); };
+        macroWrap.appendChild(b2);
+      });
+    }
+
     function updateClock() {
       const t = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Bangkok", hour12: false });
-      document.getElementById("clock").textContent = "GMT+7 " + t;
+      document.getElementById("clock").textContent = t;
     }
 
     function mountChart() {
+      const meta = getTfMeta(entryTf);
       document.getElementById("tv_chart").innerHTML = "";
       new TradingView.widget({
         container_id: "tv_chart",
         autosize: true,
         symbol: symbolEl.value,
-        interval: intervalEl.value,
+        interval: meta.tv,
         timezone: "Asia/Bangkok",
         theme: "dark",
         style: "1",
@@ -152,33 +336,6 @@
         hide_side_toolbar: false,
         allow_symbol_change: true
       });
-    }
-
-    function syncScanButton() {
-      const ohlcOk = Boolean(verifiedOhlc && verifiedOhlc.count >= MIN_CANDLES);
-      const newsOk = newsState.checked && !newsState.blocked;
-      scanBtn.disabled = !(ohlcOk && newsOk);
-    }
-
-    function invalidateOhlc(reason = "NOT CHECKED") {
-      verifiedOhlc = null;
-      ohlcGateEl.className = "gate err";
-      ohlcGateEl.innerHTML = `<span>OHLC Gate: ${reason}</span><strong id="candleCount">0 candles</strong>`;
-      document.getElementById("ohlcSrc").textContent = "-";
-      syncScanButton();
-    }
-
-    function resetNewsGate(reason = "NOT CHECKED") {
-      newsState = { checked: false, blocked: false, event: null };
-      newsGateEl.className = "gate warn";
-      newsGateEl.innerHTML = `<span>News Gate (GMT+7): ${reason}</span><strong id="newsStatus">PENDING</strong>`;
-      syncScanButton();
-    }
-
-    function renderBadge(sig) {
-      const badge = document.getElementById("sigBadge");
-      badge.textContent = sig;
-      badge.className = "badge " + (["BUY", "SELL", "DATA_UNAVAILABLE", "NEWS_LOCK"].includes(sig) ? sig : "NO_TRADE");
     }
 
     function getPillars() {
@@ -192,153 +349,163 @@
       return { map, candidate, count: Math.max(bull, bear) };
     }
 
-    async function checkOhlc() {
-      const base = getBaseUrl();
+    function renderChips() {
+      const { map } = getPillars();
+      const wrap = document.getElementById("pillarChips");
+      wrap.innerHTML = PILLARS.map((k) => `<span class="chip ${map[k]}">${k}: ${map[k]}</span>`).join("");
       const sym = symbolEl.selectedOptions[0].dataset.api;
-      const tf = intervalEl.value;
-      const btn = document.getElementById("checkOhlcBtn");
-      btn.disabled = true; btn.textContent = "OHLC...";
-      try {
-        const res = await fetch(`${base}/ohlc?symbol=${encodeURIComponent(sym)}&interval=${encodeURIComponent(tf)}`);
-        const data = await res.json();
-        const candles = Array.isArray(data?.candles) ? data.candles : [];
-        if (!res.ok || candles.length < MIN_CANDLES) {
-          invalidateOhlc("UNAVAILABLE");
-          renderBadge("DATA_UNAVAILABLE");
-          document.getElementById("raw").textContent = JSON.stringify(data, null, 2);
-          return;
-        }
-        verifiedOhlc = { symbol: sym, interval: tf, count: candles.length, source: data.source || "worker" };
-        ohlcGateEl.className = "gate ok";
-        ohlcGateEl.innerHTML = `<span>OHLC Gate: VERIFIED</span><strong>${candles.length} candles</strong>`;
-        document.getElementById("ohlcSrc").textContent = verifiedOhlc.source;
-        syncScanButton();
-        document.getElementById("raw").textContent = JSON.stringify({ gate: "OHLC_OK", ...verifiedOhlc }, null, 2);
-      } catch (e) {
-        invalidateOhlc("ERROR");
-        document.getElementById("raw").textContent = "OHLC Error: " + e.message;
-      } finally {
-        btn.disabled = false; btn.textContent = "Check /ohlc";
-      }
+      document.getElementById("cardPair").textContent = sym;
+      document.getElementById("cardSub").innerHTML = `Entry ${entryTf} / Macro ${macroTf} • GMT+7 <span id="clock">${new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Bangkok", hour12: false })}</span>`;
     }
 
-    async function checkNews() {
-      const base = getBaseUrl();
-      const btn = document.getElementById("checkNewsBtn");
-      btn.disabled = true; btn.textContent = "News...";
-      try {
-        const res = await fetch(`${base}/news`);
-        const data = await res.json();
-        const now = Date.now();
-        const events = Array.isArray(data?.events) ? data.events : [];
-        const hit = events.find((ev) => {
-          if (String(ev?.impact || "").toUpperCase() !== "HIGH") return false;
-          const ms = Date.parse(ev?.timeIso || ev?.timeUtc || "");
-          return !Number.isNaN(ms) && Math.abs(ms - now) <= NEWS_WINDOW_MS;
-        });
-        const blocked = Boolean(data?.blocked || hit);
-        const title = hit?.title || data?.event || (blocked ? "High Impact USD News" : "CLEAR");
-        newsState = { checked: true, blocked, event: blocked ? title : null };
-        if (blocked) {
-          newsGateEl.className = "gate err";
-          newsGateEl.innerHTML = `<span>News Gate (GMT+7): BLOCKED</span><strong>${title}</strong>`;
-          renderBadge("NEWS_LOCK");
-        } else {
-          newsGateEl.className = "gate ok";
-          newsGateEl.innerHTML = `<span>News Gate (GMT+7): CLEAR</span><strong>SAFE</strong>`;
-        }
-        syncScanButton();
-        document.getElementById("raw").textContent = JSON.stringify({ gate: blocked ? "NEWS_LOCK" : "NEWS_CLEAR", event: title }, null, 2);
-      } catch (e) {
-        resetNewsGate("ERROR");
-        document.getElementById("raw").textContent = "News Error: " + e.message;
-      } finally {
-        btn.disabled = false; btn.textContent = "Check /news";
+    function renderSignalCard(data, fallbackCount = 0) {
+      const card = document.getElementById("sigCard");
+      const pill = document.getElementById("sigPill");
+      const sig = data?.signal || "NO_TRADE";
+      card.className = "sig-card " + (sig === "BUY" ? "buy" : sig === "SELL" ? "sell" : "");
+      pill.className = "sig-pill " + sig;
+      document.getElementById("sigPillText").textContent = sig;
+
+      const conf = Math.max(0, Math.min(100, Number(data?.confluence || 0)));
+      document.getElementById("cardConfText").textContent = `${conf}% (${data?.pillarScore || fallbackCount + "/7"})`;
+      document.getElementById("confFill").style.width = `${conf}%`;
+
+      document.getElementById("cardEntry").textContent = Array.isArray(data?.entryZone) ? data.entryZone.join(" - ") : "-";
+      document.getElementById("cardSl").textContent = data?.sl ?? "-";
+      document.getElementById("cardTp1").textContent = data?.tp1 ?? "-";
+      document.getElementById("cardTp2").textContent = data?.tp2 ?? "-";
+      document.getElementById("cardTp3").textContent = data?.tp3 ?? "-";
+      document.getElementById("cardRr").textContent = data?.rr ? `R:R 1:${data.rr}` : "R:R -";
+      document.getElementById("cardInv").textContent = `Invalidation: ${data?.invalidation || "-"}`;
+
+      const warnEl = document.getElementById("cardWarn");
+      const src = String(data?.ohlcSource || "");
+      if (src.includes("synthetic")) {
+        warnEl.style.display = "block";
+        warnEl.textContent = "OHLC Source: synthetic fallback (ដាក់ TWELVEDATA_API_KEY ក្នុង Worker ដើម្បីបាន candle ពិត)";
+      } else {
+        warnEl.style.display = "none";
       }
+      renderChips();
     }
 
-    async function runScan() {
-      if (newsState.blocked) return renderBadge("NEWS_LOCK");
-      if (!verifiedOhlc || verifiedOhlc.count < MIN_CANDLES) return renderBadge("DATA_UNAVAILABLE");
+    async function autoCheckOhlc(base, sym) {
+      const eMeta = getTfMeta(entryTf);
+      const mMeta = getTfMeta(macroTf);
+      const [eRes, mRes] = await Promise.all([
+        fetch(`${base}/ohlc?symbol=${encodeURIComponent(sym)}&interval=${encodeURIComponent(eMeta.api)}`),
+        fetch(`${base}/ohlc?symbol=${encodeURIComponent(sym)}&interval=${encodeURIComponent(mMeta.api)}`),
+      ]);
+      const [eData, mData] = await Promise.all([eRes.json(), mRes.json()]);
+      const eCount = Array.isArray(eData?.candles) ? eData.candles.length : 0;
+      const mCount = Array.isArray(mData?.candles) ? mData.candles.length : 0;
+      const ok = eRes.ok && mRes.ok && eCount >= MIN_CANDLES && mCount >= MIN_CANDLES;
+      ohlcGateEl.className = "gate " + (ok ? "ok" : "err");
+      ohlcGateEl.innerHTML = `<span>OHLC Gate (${entryTf}/${macroTf}): ${ok ? "VERIFIED" : "FAILED"}</span><strong>${eCount} / ${mCount}</strong>`;
+      return { ok, eCount, mCount, source: eData?.source || "-" };
+    }
 
+    async function autoCheckNews(base) {
+      const res = await fetch(`${base}/news`);
+      const data = await res.json();
+      const now = Date.now();
+      const events = Array.isArray(data?.events) ? data.events : [];
+      const hit = events.find((ev) => {
+        if (String(ev?.impact || "").toUpperCase() !== "HIGH") return false;
+        const ms = Date.parse(ev?.timeIso || ev?.timeUtc || "");
+        return !Number.isNaN(ms) && Math.abs(ms - now) <= NEWS_WINDOW_MS;
+      });
+      const blocked = Boolean(data?.blocked || hit);
+      const title = hit?.title || data?.event || (blocked ? "High Impact USD News" : "CLEAR");
+      newsGateEl.className = "gate " + (blocked ? "err" : "ok");
+      newsGateEl.innerHTML = `<span>News Gate (GMT+7): ${blocked ? "BLOCKED" : "CLEAR"}</span><strong>${blocked ? title : "SAFE"}</strong>`;
+      return { blocked, event: blocked ? title : null };
+    }
+
+    async function runAutoScan() {
       const base = getBaseUrl();
       const sym = symbolEl.selectedOptions[0].dataset.api;
       const smtPair = symbolEl.selectedOptions[0].dataset.smt;
       const { map, candidate, count } = getPillars();
 
-      scanBtn.disabled = true; scanBtn.textContent = "Scanning...";
+      scanBtn.disabled = true;
+      scanBtn.textContent = "Auto-Checking...";
       try {
+        const [ohlcCheck, newsCheck] = await Promise.all([autoCheckOhlc(base, sym), autoCheckNews(base)]);
+        if (!ohlcCheck.ok) {
+          renderSignalCard({ symbol: sym, signal: "DATA_UNAVAILABLE", ohlcSource: ohlcCheck.source, invalidation: "OHLC unavailable" }, count);
+          document.getElementById("raw").textContent = JSON.stringify({ step: "AUTO_OHLC_FAILED", ohlcCheck }, null, 2);
+          return;
+        }
+        if (newsCheck.blocked) {
+          renderSignalCard({ symbol: sym, signal: "NEWS_LOCK", ohlcSource: ohlcCheck.source, invalidation: `Red news: ${newsCheck.event}` }, count);
+          document.getElementById("raw").textContent = JSON.stringify({ step: "AUTO_NEWS_LOCK", newsCheck }, null, 2);
+          return;
+        }
+        scanBtn.textContent = "Analyzing...";
         const res = await fetch(`${base}/analyze`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            symbol: sym,
-            smtPair,
-            timeframe: intervalEl.value,
-            pillars: map,
-            candidateSignal: candidate,
-            confirmCount: count
+            symbol: sym, smtPair, timeframe: getTfMeta(entryTf).api,
+            entryTimeframe: entryTf, macroTimeframe: macroTf,
+            pillars: map, candidateSignal: candidate, confirmCount: count
           })
         });
         const data = await res.json();
         lastResult = data;
-        const sig = data.signal || "NO_TRADE";
-        renderBadge(sig);
-        document.getElementById("conf").textContent = `${data.confluence ?? "-"}% (${data.pillarScore || count + "/7"})`;
-        document.getElementById("entry").textContent = Array.isArray(data.entryZone) ? data.entryZone.join(" - ") : "-";
-        document.getElementById("sl").textContent = data.sl ?? "-";
-        document.getElementById("tps").textContent = `${data.tp1 ?? "-"} / ${data.tp2 ?? "-"} / ${data.tp3 ?? "-"}`;
-        document.getElementById("rr").textContent = data.rr ?? "-";
-        document.getElementById("inv").textContent = "Invalidation: " + (data.invalidation || "-");
+        renderSignalCard(data, count);
         document.getElementById("raw").textContent = JSON.stringify(data, null, 2);
         saveBtn.disabled = false;
         alertBtn.disabled = false;
       } catch (e) {
-        document.getElementById("raw").textContent = "Scan Error: " + e.message;
+        document.getElementById("raw").textContent = "Auto-Scan Error: " + e.message;
       } finally {
-        syncScanButton();
-        scanBtn.textContent = "Scan 7-Pillar";
+        scanBtn.disabled = false;
+        scanBtn.textContent = "Auto-Check & Scan";
       }
     }
 
     async function saveSignal() {
       if (!lastResult) return;
-      const base = getBaseUrl();
-      const res = await fetch(`${base}/save-signal`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(lastResult)
+      const res = await fetch(`${getBaseUrl()}/save-signal`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...lastResult, entryTf, macroTf })
       });
       document.getElementById("raw").textContent = JSON.stringify(await res.json(), null, 2);
     }
 
     async function sendAlert() {
       if (!lastResult) return;
-      const base = getBaseUrl();
-      const msg = `<b>${lastResult.symbol}</b> (${lastResult.interval}) → <b>${lastResult.signal}</b>\nConf: ${lastResult.confluence}% | R:R: ${lastResult.rr || "-"}\nEntry: ${Array.isArray(lastResult.entryZone) ? lastResult.entryZone.join("-") : "-"} | SL: ${lastResult.sl || "-"}`;
-      const res = await fetch(`${base}/alert`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const msg = `<b>${lastResult.symbol}</b> (${entryTf}/${macroTf}) → <b>${lastResult.signal}</b>\nConf: ${lastResult.confluence}% | R:R: 1:${lastResult.rr || "-"}\nEntry: ${Array.isArray(lastResult.entryZone) ? lastResult.entryZone.join(" - ") : "-"}\nSL: ${lastResult.sl || "-"} | TP1: ${lastResult.tp1 || "-"}`;
+      const res = await fetch(`${getBaseUrl()}/alert`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ symbol: lastResult.symbol, signal: lastResult.signal, message: msg })
       });
       document.getElementById("raw").textContent = JSON.stringify(await res.json(), null, 2);
     }
 
+    document.getElementById("copySignalBtn").addEventListener("click", async () => {
+      if (!lastResult) return;
+      const txt = `${lastResult.symbol} (${entryTf}/${macroTf}) — ${lastResult.signal}\nConf: ${lastResult.confluence}% (${lastResult.pillarScore || "-"})\nEntry: ${Array.isArray(lastResult.entryZone) ? lastResult.entryZone.join(" - ") : "-"}\nSL: ${lastResult.sl ?? "-"}\nTP1/TP2/TP3: ${lastResult.tp1 ?? "-"} / ${lastResult.tp2 ?? "-"} / ${lastResult.tp3 ?? "-"}\nR:R: 1:${lastResult.rr ?? "-"}`;
+      try { await navigator.clipboard.writeText(txt); } catch (_) {}
+    });
+
     document.getElementById("presetBtn").addEventListener("click", () => {
       const vals = ["BULL", "BULL", "BULL", "OFF", "BULL", "BULL", "BULL"];
       [...document.querySelectorAll("#pillars select")].forEach((s, i) => { s.value = vals[i] || "OFF"; });
+      renderChips();
     });
 
-    symbolEl.addEventListener("change", () => { invalidateOhlc("SYMBOL CHANGED"); mountChart(); });
-    intervalEl.addEventListener("change", () => { invalidateOhlc("TF CHANGED"); mountChart(); });
-    document.getElementById("checkOhlcBtn").addEventListener("click", checkOhlc);
-    document.getElementById("checkNewsBtn").addEventListener("click", checkNews);
-    scanBtn.addEventListener("click", runScan);
+    symbolEl.addEventListener("change", () => { mountChart(); renderChips(); });
+    document.querySelectorAll("#pillars select").forEach((s) => s.addEventListener("change", renderChips));
+    scanBtn.addEventListener("click", runAutoScan);
     saveBtn.addEventListener("click", saveSignal);
     alertBtn.addEventListener("click", sendAlert);
 
+    renderTfPills();
+    renderChips();
     setInterval(updateClock, 1000);
-    updateClock();
     mountChart();
   </script>
 </body>
