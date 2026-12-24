@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QiiQii Live Chart AI Pro — Auto WIN/LOSE Watch</title>
+  <title>QiiQii Live Chart AI Pro — 3D AI Scanner</title>
   <style>
     :root {
       --bg:#070b14; --card:#0f1624; --line:#1f2c44; --txt:#f1f5f9; --mut:#94a3b8;
@@ -13,11 +13,12 @@
     body {
       margin:0; font-family:system-ui,-apple-system,sans-serif; color:var(--txt);
       background:radial-gradient(circle at top right,#111d36 0%,var(--bg) 45%);
+      padding-bottom:96px;
     }
     .wrap { max-width:1200px; margin:0 auto; padding:12px; display:grid; gap:12px; }
     .bar {
       display:flex; flex-wrap:wrap; gap:8px; align-items:center;
-      background:rgba(15,22,36,.85); backdrop-filter:blur(10px);
+      background:rgba(15,22,36,.88); backdrop-filter:blur(10px);
       border:1px solid var(--line); padding:10px; border-radius:14px;
     }
     select,button,input {
@@ -31,9 +32,10 @@
       border-color:rgba(129,140,248,.6); font-weight:700;
       box-shadow:0 6px 18px rgba(59,130,246,.28);
     }
+    button.ghost { background:#0d1526; border-color:#2c3f63; font-weight:700; }
     button:disabled { opacity:.5; cursor:not-allowed; }
     .tf-box {
-      background:rgba(15,22,36,.85); border:1px solid var(--line);
+      background:rgba(15,22,36,.88); border:1px solid var(--line);
       border-radius:14px; padding:12px; display:grid; gap:10px;
     }
     .tf-label { font-size:11px; letter-spacing:.09em; color:var(--mut); font-weight:700; text-transform:uppercase; }
@@ -49,7 +51,7 @@
     .grid { display:grid; grid-template-columns:1.75fr 1.05fr; gap:12px; }
     @media (max-width:920px) { .grid { grid-template-columns:1fr; } }
     .panel {
-      background:rgba(15,22,36,.9); border:1px solid var(--line);
+      background:rgba(15,22,36,.92); border:1px solid var(--line);
       border-radius:16px; overflow:hidden;
     }
     #tv_chart { width:100%; height:540px; }
@@ -120,7 +122,7 @@
     .sig-actions { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
     .sig-actions button { padding:8px; font-size:12px; font-weight:700; }
 
-    .gate { display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-radius:10px; background:#0a101d; border:1px solid var(--line); font-size:12px; }
+    .gate { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; border-radius:10px; background:#0a101d; border:1px solid var(--line); font-size:12px; }
     .gate.ok { border-color:rgba(16,185,129,.45); color:#34d399; }
     .gate.err { border-color:rgba(239,68,68,.55); color:#fb7185; }
     .gate.warn { border-color:rgba(245,158,11,.5); color:#fbbf24; }
@@ -128,6 +130,98 @@
     .pillar { display:flex; justify-content:space-between; align-items:center; background:#0a101d; border:1px solid var(--line); border-radius:9px; padding:6px 8px; font-size:12px; }
     .pillar select { padding:4px 6px; font-size:12px; }
     pre { margin:0; background:#070b14; border:1px solid var(--line); border-radius:10px; padding:10px; font-size:11px; overflow:auto; max-height:190px; }
+
+    /* 3D AI SCANNER OVERLAY */
+    .ai-overlay {
+      position:fixed; inset:0; z-index:1200;
+      display:none; align-items:center; justify-content:center; padding:16px;
+      background:radial-gradient(circle at center, rgba(37,99,235,.22), rgba(4,7,14,.88));
+      backdrop-filter:blur(10px);
+    }
+    .ai-overlay.open { display:flex; }
+    .ai-stage {
+      width:min(360px, 100%); padding:26px 20px; border-radius:24px;
+      background:linear-gradient(160deg, rgba(16,25,46,.95), rgba(8,13,24,.96));
+      border:1px solid rgba(129,140,248,.45);
+      box-shadow:0 24px 64px rgba(0,0,0,.65), 0 0 36px rgba(59,130,246,.28);
+      display:grid; justify-items:center; gap:14px; text-align:center;
+    }
+    .scene-3d {
+      position:relative; width:126px; height:126px;
+      perspective:680px; display:grid; place-items:center;
+    }
+    .radar-ring {
+      position:absolute; inset:4px; border-radius:50%;
+      border:2px dashed rgba(96,165,250,.55);
+      animation:spinRing 5s linear infinite;
+    }
+    .radar-ring-2 {
+      position:absolute; inset:18px; border-radius:50%;
+      border:1.5px solid rgba(52,211,153,.4);
+      animation:spinRingRev 3.2s linear infinite;
+    }
+    .cube-3d {
+      width:52px; height:52px; transform-style:preserve-3d;
+      animation:cubeFloatSpin 2.6s ease-in-out infinite;
+    }
+    .cube-face {
+      position:absolute; inset:0; border-radius:10px;
+      border:1.5px solid rgba(165,180,252,.85);
+      background:linear-gradient(135deg, rgba(99,102,241,.38), rgba(16,185,129,.22));
+      box-shadow:inset 0 0 14px rgba(129,140,248,.45);
+    }
+    .cube-face.front  { transform:translateZ(26px); }
+    .cube-face.back   { transform:rotateY(180deg) translateZ(26px); }
+    .cube-face.right  { transform:rotateY(90deg) translateZ(26px); }
+    .cube-face.left   { transform:rotateY(-90deg) translateZ(26px); }
+    .cube-face.top    { transform:rotateX(90deg) translateZ(26px); }
+    .cube-face.bottom { transform:rotateX(-90deg) translateZ(26px); }
+    @keyframes spinRing { to { transform:rotate(360deg); } }
+    @keyframes spinRingRev { to { transform:rotate(-360deg); } }
+    @keyframes cubeFloatSpin {
+      0%   { transform:translateY(0) rotateX(-22deg) rotateY(0deg); }
+      50%  { transform:translateY(-8px) rotateX(28deg) rotateY(180deg); }
+      100% { transform:translateY(0) rotateX(-22deg) rotateY(360deg); }
+    }
+    .ai-title { font-size:17px; font-weight:800; letter-spacing:.03em; color:#e0e7ff; }
+    .ai-step { font-size:12px; color:#93c5fd; min-height:18px; }
+    .ai-bar { width:100%; height:6px; border-radius:999px; background:#09101c; overflow:hidden; }
+    .ai-bar > i {
+      display:block; width:45%; height:100%; border-radius:999px;
+      background:linear-gradient(90deg,#6366f1,#34d399);
+      animation:scanSweep 1.2s ease-in-out infinite;
+    }
+    @keyframes scanSweep {
+      0%   { transform:translateX(-80%); }
+      50%  { transform:translateX(150%); }
+      100% { transform:translateX(-80%); }
+    }
+
+    /* BOTTOM DOCK */
+    .dock-wrap {
+      position:fixed; left:0; right:0; bottom:10px; z-index:950;
+      display:flex; justify-content:center; padding:0 12px; pointer-events:none;
+    }
+    .dock {
+      pointer-events:auto; width:min(540px, 100%);
+      display:grid; grid-template-columns:1fr 1.32fr 1fr; align-items:end; gap:8px;
+      background:rgba(11,18,32,.92); backdrop-filter:blur(14px);
+      border:1px solid rgba(148,163,184,.25); border-radius:24px;
+      padding:8px 10px; box-shadow:0 14px 36px rgba(0,0,0,.55);
+    }
+    .dock-btn {
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+      padding:9px 8px; border-radius:16px; border:1px solid transparent;
+      background:transparent; color:var(--mut); font-size:12px; font-weight:700;
+    }
+    .dock-btn svg { width:20px; height:20px; }
+    .dock-btn.active { color:var(--txt); background:rgba(99,102,241,.14); border-color:rgba(129,140,248,.35); }
+    .dock-btn.center-live {
+      transform:translateY(-12px); padding:13px 10px; min-height:70px; border-radius:20px;
+      background:linear-gradient(155deg,#4f46e5,#2563eb); color:#fff; font-size:13px; font-weight:800;
+      border:1px solid rgba(191,219,254,.55); box-shadow:0 12px 26px rgba(37,99,235,.45);
+    }
+    .dock-btn.center-live svg { width:25px; height:25px; }
 
     .modal-backdrop {
       position:fixed; inset:0; background:rgba(3,6,12,.72); backdrop-filter:blur(6px);
@@ -150,17 +244,37 @@
   </style>
 </head>
 <body>
+  <!-- 3D AI SCANNER OVERLAY -->
+  <div id="aiOverlay" class="ai-overlay" aria-hidden="true">
+    <div class="ai-stage">
+      <div class="scene-3d">
+        <div class="radar-ring"></div>
+        <div class="radar-ring-2"></div>
+        <div class="cube-3d">
+          <div class="cube-face front"></div>
+          <div class="cube-face back"></div>
+          <div class="cube-face right"></div>
+          <div class="cube-face left"></div>
+          <div class="cube-face top"></div>
+          <div class="cube-face bottom"></div>
+        </div>
+      </div>
+      <div class="ai-title">AI Analyzer Scanning</div>
+      <div id="aiStepText" class="ai-step">Checking GMT+7 News Gate...</div>
+      <div class="ai-bar"><i></i></div>
+    </div>
+  </div>
+
   <div class="wrap">
     <div class="bar">
       <select id="symbol">
         <option value="OANDA:XAUUSD" data-api="XAUUSD" data-smt="TVC:DXY">XAUUSD (SMT: DXY)</option>
         <option value="BINANCE:BTCUSDT" data-api="BTCUSDT" data-smt="BINANCE:ETHUSDT">BTCUSDT (SMT: ETH)</option>
       </select>
-      <input id="workerUrl" type="url" value="https://ai.xingxuongg168.workers.dev" style="flex:1;min-width:200px;" />
-      <button id="signalsBtn" type="button">Signals</button>
-      <button id="sittingBtn" type="button">Sitting</button>
+      <input id="workerUrl" type="url" value="https://ai.xingxuongg168.workers.dev" style="flex:1;min-width:190px;" />
+      <button class="ghost" id="checkOhlcBtn" type="button">Check OHLC</button>
       <button id="presetBtn" type="button">Preset 7-Pillar</button>
-      <button class="primary" id="scanBtn" type="button">Auto-Check & Scan</button>
+      <button class="primary" id="scanBtn" type="button">Scan Signal</button>
     </div>
 
     <div class="tf-box">
@@ -175,11 +289,11 @@
     </div>
 
     <div class="grid">
-      <div class="panel">
+      <div class="panel" id="chartPanel">
         <div id="tv_chart"></div>
       </div>
 
-      <div class="panel box">
+      <div class="panel box" id="signalPanel">
         <div id="sigCard" class="sig-card">
           <div class="sig-head">
             <div>
@@ -228,12 +342,12 @@
         </div>
 
         <div id="ohlcGate" class="gate warn">
-          <span>OHLC Gate (Entry + Macro): AUTO ON SCAN</span>
+          <span>OHLC Check (Separate): MANUAL</span>
           <strong id="candleCount">0 / 0</strong>
         </div>
 
         <div id="newsGate" class="gate warn">
-          <span>News Gate (GMT+7): AUTO ON SCAN</span>
+          <span>News Gate (GMT+7): ON SCAN</span>
           <strong id="newsStatus">AUTO</strong>
         </div>
 
@@ -250,6 +364,34 @@
         <pre id="raw">{}</pre>
       </div>
     </div>
+  </div>
+
+  <!-- BOTTOM DOCK -->
+  <div class="dock-wrap">
+    <nav class="dock" aria-label="Primary Navigation">
+      <button class="dock-btn" id="dockSignalsBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M2 12c2.5-5 5.5-5 8 0s5.5 5 8 0 2.5-2 4-2" stroke-linecap="round"/>
+        </svg>
+        <span>Signals</span>
+      </button>
+
+      <button class="dock-btn center-live active" id="dockLiveBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <rect x="3" y="4" width="18" height="16" rx="3"/>
+          <path d="M7 15l4-4 3 3 4-6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Live Chart</span>
+      </button>
+
+      <button class="dock-btn" id="dockSettingBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>Setting</span>
+      </button>
+    </nav>
   </div>
 
   <!-- SIGNALS MODAL -->
@@ -270,7 +412,7 @@
   <div id="sittingModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
-        <strong>Sitting / Settings</strong>
+        <strong>Setting</strong>
         <button id="closeSittingBtn" type="button">Close</button>
       </div>
       <div class="setting-row">
@@ -286,7 +428,7 @@
         <input id="setNewsWindow" type="number" min="5" max="180" value="30" />
       </div>
       <label class="check-row">
-        <span>Auto-Refresh Gates (60s)</span>
+        <span>Auto-Refresh OHLC Gate (60s)</span>
         <input id="setAutoRefresh" type="checkbox" />
       </label>
       <label class="check-row">
@@ -294,7 +436,7 @@
         <input id="setAutoWatch" type="checkbox" />
       </label>
       <div class="sig-actions" style="grid-template-columns:1fr 1fr;">
-        <button id="saveSittingBtn" class="primary" type="button">Save Sitting</button>
+        <button id="saveSittingBtn" class="primary" type="button">Save Setting</button>
         <button id="resetSittingBtn" type="button">Reset Defaults</button>
       </div>
       <div style="font-size:11px;color:var(--mut);">Alias: QiiQii • @qiiqii168 • Worker: ai.xingxuongg168.workers.dev</div>
@@ -321,21 +463,24 @@
     let minConfSetting = Number(localStorage.getItem("qii_min_conf") || 70);
     let newsWindowMin = Number(localStorage.getItem("qii_news_win") || 30);
     let autoRefreshEnabled = localStorage.getItem("qii_auto_refresh") === "1";
-    let autoWatchEnabled = localStorage.getItem("qii_auto_watch") !== "0";
     let autoRefreshTimer = null;
     let watchPollTimer = null;
+    let aiStepTimer = null;
     let lastResult = null;
-    let activeWatch = null; // { id, symbol, signal, sl, tp1, tp2, tp3, tp1Hit, tp2Hit, status }
+    let activeWatch = null;
     let fetchedSignals = [];
 
     const symbolEl = document.getElementById("symbol");
     const workerEl = document.getElementById("workerUrl");
+    const checkOhlcBtn = document.getElementById("checkOhlcBtn");
     const scanBtn = document.getElementById("scanBtn");
     const saveBtn = document.getElementById("saveBtn");
     const watchBtn = document.getElementById("watchBtn");
     const alertBtn = document.getElementById("alertBtn");
     const ohlcGateEl = document.getElementById("ohlcGate");
     const newsGateEl = document.getElementById("newsGate");
+    const aiOverlayEl = document.getElementById("aiOverlay");
+    const aiStepTextEl = document.getElementById("aiStepText");
 
     workerEl.value = localStorage.getItem("qii_ai_worker_url") || DEFAULT_WORKER;
 
@@ -347,6 +492,31 @@
 
     function getTfMeta(label) {
       return TF_LIST.find((t) => t.label === label) || TF_LIST[1];
+    }
+
+    function showAiScanner(initialText = "Initializing 3D AI Core...") {
+      const steps = [
+        initialText,
+        "Reading Entry & Macro Structure...",
+        "Scoring 7-Pillar (ICT/MSNR/SMC/CRT/SMT/LIQ/CISD)...",
+        "Judging Risk, SL & TP1–TP3...",
+      ];
+      let idx = 0;
+      aiStepTextEl.textContent = steps[0];
+      aiOverlayEl.classList.add("open");
+      aiOverlayEl.setAttribute("aria-hidden", "false");
+      clearInterval(aiStepTimer);
+      aiStepTimer = setInterval(() => {
+        idx = (idx + 1) % steps.length;
+        aiStepTextEl.textContent = steps[idx];
+      }, 950);
+    }
+
+    function hideAiScanner() {
+      clearInterval(aiStepTimer);
+      aiStepTimer = null;
+      aiOverlayEl.classList.remove("open");
+      aiOverlayEl.setAttribute("aria-hidden", "true");
     }
 
     function setWatchUi(stateClass, statusText, priceText) {
@@ -455,101 +625,36 @@
       renderChips(data?.htfBias || "-", data?.ltfBias || "-");
     }
 
-    async function startWatchForSignal(sigData) {
-      if (!sigData || (sigData.signal !== "BUY" && sigData.signal !== "SELL")) return;
-      if (sigData.sl == null || sigData.tp1 == null) return;
-
-      const watchObj = {
-        id: `${sigData.symbol}-${Date.now()}`,
-        symbol: sigData.symbol,
-        signal: sigData.signal,
-        entryTimeframe: entryTf,
-        macroTimeframe: macroTf,
-        sl: Number(sigData.sl),
-        tp1: Number(sigData.tp1),
-        tp2: sigData.tp2 != null ? Number(sigData.tp2) : null,
-        tp3: sigData.tp3 != null ? Number(sigData.tp3) : null,
-        tp1Hit: false,
-        tp2Hit: false,
-        status: "OPEN",
-      };
-      activeWatch = watchObj;
-      setWatchUi("open", `Auto Watch: OPEN (${watchObj.signal})`, "Checking...");
-
-      try {
-        await fetch(`${getBaseUrl()}/watch`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(watchObj),
-        });
-      } catch (_) {}
-    }
-
-    async function pollActiveWatch() {
-      if (!activeWatch || activeWatch.status === "CLOSED") return;
-      try {
-        const res = await fetch(`${getBaseUrl()}/price?symbol=${encodeURIComponent(activeWatch.symbol)}`);
-        const q = await res.json();
-        const price = Number(q?.price);
-        if (!Number.isFinite(price)) return;
-
-        const isBuy = activeWatch.signal === "BUY";
-        const sl = activeWatch.sl;
-        const tp1 = activeWatch.tp1;
-        const tp2 = activeWatch.tp2;
-        const tp3 = activeWatch.tp3;
-
-        let hit = null;
-        if (Number.isFinite(sl) && ((isBuy && price <= sl) || (!isBuy && price >= sl))) {
-          hit = { outcome: "LOSE", level: "SL", closeTrade: true };
-        } else if (Number.isFinite(tp3) && ((isBuy && price >= tp3) || (!isBuy && price <= tp3))) {
-          hit = { outcome: "WIN", level: "TP3", closeTrade: true };
-        } else if (!activeWatch.tp2Hit && Number.isFinite(tp2) && ((isBuy && price >= tp2) || (!isBuy && price <= tp2))) {
-          activeWatch.tp2Hit = true;
-          hit = { outcome: "WIN_PARTIAL", level: "TP2", closeTrade: false };
-        } else if (!activeWatch.tp1Hit && Number.isFinite(tp1) && ((isBuy && price >= tp1) || (!isBuy && price <= tp1))) {
-          activeWatch.tp1Hit = true;
-          hit = { outcome: "WIN_PARTIAL", level: "TP1", closeTrade: false };
-        }
-
-        if (!hit) {
-          setWatchUi("open", `Auto Watch: OPEN (${activeWatch.signal})`, `Price: ${price}`);
-          return;
-        }
-
-        const isWin = hit.outcome.startsWith("WIN");
-        setWatchUi(isWin ? "win" : "lose", `${isWin ? "WIN" : "LOSE"} • ${hit.level}`, `Hit: ${price}`);
-
-        const msg = `<b>${isWin ? "🟢 WIN" : "🔴 LOSE"} (${hit.level})</b> — <b>${activeWatch.symbol}</b> (${activeWatch.signal})\nPrice Hit: <b>${price}</b>\nSL: ${sl ?? "-"} | TP1/TP2/TP3: ${tp1 ?? "-"} / ${tp2 ?? "-"} / ${tp3 ?? "-"}`;
-        await fetch(`${getBaseUrl()}/alert`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ symbol: activeWatch.symbol, signal: hit.outcome, message: msg }),
-        }).catch(() => {});
-
-        if (hit.closeTrade) {
-          activeWatch.status = "CLOSED";
-        }
-      } catch (_) {}
-    }
-
-    async function autoCheckOhlc(base, sym) {
+    async function checkOhlcSeparate() {
+      const base = getBaseUrl();
+      const sym = symbolEl.selectedOptions[0].dataset.api;
       const eMeta = getTfMeta(entryTf);
       const mMeta = getTfMeta(macroTf);
-      const [eRes, mRes] = await Promise.all([
-        fetch(`${base}/ohlc?symbol=${encodeURIComponent(sym)}&interval=${encodeURIComponent(eMeta.api)}`),
-        fetch(`${base}/ohlc?symbol=${encodeURIComponent(sym)}&interval=${encodeURIComponent(mMeta.api)}`),
-      ]);
-      const [eData, mData] = await Promise.all([eRes.json(), mRes.json()]);
-      const eCount = Array.isArray(eData?.candles) ? eData.candles.length : 0;
-      const mCount = Array.isArray(mData?.candles) ? mData.candles.length : 0;
-      const ok = eRes.ok && mRes.ok && eCount >= MIN_CANDLES && mCount >= MIN_CANDLES;
-      ohlcGateEl.className = "gate " + (ok ? "ok" : "err");
-      ohlcGateEl.innerHTML = `<span>OHLC Gate (${entryTf}/${macroTf}): ${ok ? "VERIFIED" : "FAILED"}</span><strong>${eCount} / ${mCount}</strong>`;
-      return { ok, eCount, mCount, source: eData?.source || "-" };
+
+      checkOhlcBtn.disabled = true;
+      checkOhlcBtn.textContent = "Checking...";
+      try {
+        const [eRes, mRes] = await Promise.all([
+          fetch(`${base}/ohlc?symbol=${encodeURIComponent(sym)}&interval=${encodeURIComponent(eMeta.api)}`),
+          fetch(`${base}/ohlc?symbol=${encodeURIComponent(sym)}&interval=${encodeURIComponent(mMeta.api)}`),
+        ]);
+        const [eData, mData] = await Promise.all([eRes.json(), mRes.json()]);
+        const eCount = Array.isArray(eData?.candles) ? eData.candles.length : 0;
+        const mCount = Array.isArray(mData?.candles) ? mData.candles.length : 0;
+        const ok = eRes.ok && mRes.ok && eCount >= MIN_CANDLES && mCount >= MIN_CANDLES;
+        ohlcGateEl.className = "gate " + (ok ? "ok" : "err");
+        ohlcGateEl.innerHTML = `<span>OHLC (${entryTf}/${macroTf}): ${ok ? "VERIFIED" : "FAILED"}</span><strong>${eCount} / ${mCount}</strong>`;
+        document.getElementById("raw").textContent = JSON.stringify({ ohlcCheck: { symbol: sym, entryTf, macroTf, ok, eCount, mCount, source: eData?.source || "-" } }, null, 2);
+      } catch (e) {
+        ohlcGateEl.className = "gate err";
+        ohlcGateEl.innerHTML = `<span>OHLC Check: ERROR</span><strong>-</strong>`;
+      } finally {
+        checkOhlcBtn.disabled = false;
+        checkOhlcBtn.textContent = "Check OHLC";
+      }
     }
 
-    async function autoCheckNews(base) {
+    async function checkNews(base) {
       const res = await fetch(`${base}/news`);
       const data = await res.json();
       const now = Date.now();
@@ -567,27 +672,21 @@
       return { blocked, event: blocked ? title : null };
     }
 
-    async function runAutoScan() {
+    async function scanSignalFast() {
       const base = getBaseUrl();
       const sym = symbolEl.selectedOptions[0].dataset.api;
       const smtPair = symbolEl.selectedOptions[0].dataset.smt;
       const { map, candidate, count } = getPillars();
 
       scanBtn.disabled = true;
-      scanBtn.textContent = "Auto-Checking...";
+      scanBtn.textContent = "Scanning...";
+      showAiScanner(`Scanning ${sym} (${entryTf}/${macroTf})...`);
       try {
-        const [ohlcCheck, newsCheck] = await Promise.all([autoCheckOhlc(base, sym), autoCheckNews(base)]);
-        if (!ohlcCheck.ok) {
-          renderSignalCard({ symbol: sym, signal: "DATA_UNAVAILABLE", ohlcSource: ohlcCheck.source, invalidation: "OHLC unavailable" }, count);
-          document.getElementById("raw").textContent = JSON.stringify({ step: "AUTO_OHLC_FAILED", ohlcCheck }, null, 2);
-          return;
-        }
+        const newsCheck = await checkNews(base);
         if (newsCheck.blocked) {
-          renderSignalCard({ symbol: sym, signal: "NEWS_LOCK", ohlcSource: ohlcCheck.source, invalidation: `Red news: ${newsCheck.event}` }, count);
-          document.getElementById("raw").textContent = JSON.stringify({ step: "AUTO_NEWS_LOCK", newsCheck }, null, 2);
+          renderSignalCard({ symbol: sym, signal: "NEWS_LOCK", invalidation: `Red news: ${newsCheck.event}` }, count);
           return;
         }
-        scanBtn.textContent = "Analyzing...";
         const res = await fetch(`${base}/analyze`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -605,15 +704,67 @@
         saveBtn.disabled = false;
         alertBtn.disabled = false;
 
-        if (autoWatchEnabled && (data.signal === "BUY" || data.signal === "SELL") && data.sl != null && data.tp1 != null) {
+        if (localStorage.getItem("qii_auto_watch") !== "0" && (data.signal === "BUY" || data.signal === "SELL") && data.sl != null && data.tp1 != null) {
           await startWatchForSignal(data);
         }
       } catch (e) {
-        document.getElementById("raw").textContent = "Auto-Scan Error: " + e.message;
+        document.getElementById("raw").textContent = "Scan Error: " + e.message;
       } finally {
+        hideAiScanner();
         scanBtn.disabled = false;
-        scanBtn.textContent = "Auto-Check & Scan";
+        scanBtn.textContent = "Scan Signal";
       }
+    }
+
+    async function startWatchForSignal(sigData) {
+      if (!sigData || (sigData.signal !== "BUY" && sigData.signal !== "SELL")) return;
+      if (sigData.sl == null || sigData.tp1 == null) return;
+      const watchObj = {
+        id: `${sigData.symbol}-${Date.now()}`,
+        symbol: sigData.symbol, signal: sigData.signal,
+        entryTimeframe: entryTf, macroTimeframe: macroTf,
+        sl: Number(sigData.sl), tp1: Number(sigData.tp1),
+        tp2: sigData.tp2 != null ? Number(sigData.tp2) : null,
+        tp3: sigData.tp3 != null ? Number(sigData.tp3) : null,
+        tp1Hit: false, tp2Hit: false, status: "OPEN",
+      };
+      activeWatch = watchObj;
+      setWatchUi("open", `Auto Watch: OPEN (${watchObj.signal})`, "Checking...");
+      await fetch(`${getBaseUrl()}/watch`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(watchObj),
+      }).catch(() => {});
+    }
+
+    async function pollActiveWatch() {
+      if (!activeWatch || activeWatch.status === "CLOSED") return;
+      try {
+        const res = await fetch(`${getBaseUrl()}/price?symbol=${encodeURIComponent(activeWatch.symbol)}`);
+        const q = await res.json();
+        const price = Number(q?.price);
+        if (!Number.isFinite(price)) return;
+
+        const isBuy = activeWatch.signal === "BUY";
+        let hit = null;
+        if (Number.isFinite(activeWatch.sl) && ((isBuy && price <= activeWatch.sl) || (!isBuy && price >= activeWatch.sl))) {
+          hit = { outcome: "LOSE", level: "SL", closeTrade: true };
+        } else if (Number.isFinite(activeWatch.tp3) && ((isBuy && price >= activeWatch.tp3) || (!isBuy && price <= activeWatch.tp3))) {
+          hit = { outcome: "WIN", level: "TP3", closeTrade: true };
+        } else if (!activeWatch.tp2Hit && Number.isFinite(activeWatch.tp2) && ((isBuy && price >= activeWatch.tp2) || (!isBuy && price <= activeWatch.tp2))) {
+          activeWatch.tp2Hit = true; hit = { outcome: "WIN_PARTIAL", level: "TP2", closeTrade: false };
+        } else if (!activeWatch.tp1Hit && Number.isFinite(activeWatch.tp1) && ((isBuy && price >= activeWatch.tp1) || (!isBuy && price <= activeWatch.tp1))) {
+          activeWatch.tp1Hit = true; hit = { outcome: "WIN_PARTIAL", level: "TP1", closeTrade: false };
+        }
+
+        if (!hit) { setWatchUi("open", `Auto Watch: OPEN (${activeWatch.signal})`, `Price: ${price}`); return; }
+        const isWin = hit.outcome.startsWith("WIN");
+        setWatchUi(isWin ? "win" : "lose", `${isWin ? "WIN" : "LOSE"} • ${hit.level}`, `Hit: ${price}`);
+        const msg = `<b>${isWin ? "🟢 WIN" : "🔴 LOSE"} (${hit.level})</b> — <b>${activeWatch.symbol}</b> (${activeWatch.signal})\nPrice Hit: <b>${price}</b>`;
+        await fetch(`${getBaseUrl()}/alert`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ symbol: activeWatch.symbol, signal: hit.outcome, message: msg }),
+        }).catch(() => {});
+        if (hit.closeTrade) activeWatch.status = "CLOSED";
+      } catch (_) {}
     }
 
     async function openSignalsModal() {
@@ -624,16 +775,10 @@
         const res = await fetch(`${getBaseUrl()}/signals`);
         const data = await res.json();
         fetchedSignals = Array.isArray(data?.signals) ? data.signals : [];
-        if (!fetchedSignals.length) {
-          listEl.innerHTML = `<div class="sig-item"><span>No saved signals yet.</span></div>`;
-          return;
-        }
+        if (!fetchedSignals.length) { listEl.innerHTML = `<div class="sig-item"><span>No saved signals yet.</span></div>`; return; }
         listEl.innerHTML = fetchedSignals.map((s, idx) => `
           <div class="sig-item">
-            <div>
-              <strong>${s.symbol || "XAUUSD"} • ${s.outcome || s.signal || "NO_TRADE"}</strong>
-              <div style="color:var(--mut);font-size:11px;">${s.entryTimeframe || "-"} / ${s.macroTimeframe || "-"} • Conf ${s.confluence ?? 0}%</div>
-            </div>
+            <div><strong>${s.symbol || "XAUUSD"} • ${s.outcome || s.signal || "NO_TRADE"}</strong><div style="color:var(--mut);font-size:11px;">${s.entryTimeframe || "-"} / ${s.macroTimeframe || "-"} • Conf ${s.confluence ?? 0}%</div></div>
             <button type="button" data-load="${idx}">Load</button>
           </div>
         `).join("");
@@ -641,17 +786,13 @@
           btn.onclick = () => {
             const item = fetchedSignals[Number(btn.dataset.load)];
             if (!item) return;
-            lastResult = item;
-            renderSignalCard(item);
+            lastResult = item; renderSignalCard(item);
             document.getElementById("raw").textContent = JSON.stringify(item, null, 2);
-            saveBtn.disabled = false;
-            alertBtn.disabled = false;
+            saveBtn.disabled = false; alertBtn.disabled = false;
             document.getElementById("signalsModal").classList.remove("open");
           };
         });
-      } catch (e) {
-        listEl.textContent = "Error: " + e.message;
-      }
+      } catch (e) { listEl.textContent = "Error: " + e.message; }
     }
 
     function openSittingModal() {
@@ -659,20 +800,19 @@
       document.getElementById("setMinConf").value = minConfSetting;
       document.getElementById("setNewsWindow").value = newsWindowMin;
       document.getElementById("setAutoRefresh").checked = autoRefreshEnabled;
-      document.getElementById("setAutoWatch").checked = autoWatchEnabled;
+      document.getElementById("setAutoWatch").checked = localStorage.getItem("qii_auto_watch") !== "0";
       document.getElementById("sittingModal").classList.add("open");
     }
 
     function applyAutoRefresh() {
       if (autoRefreshTimer) { clearInterval(autoRefreshTimer); autoRefreshTimer = null; }
-      if (autoRefreshEnabled) {
-        autoRefreshTimer = setInterval(() => {
-          const base = getBaseUrl();
-          const sym = symbolEl.selectedOptions[0].dataset.api;
-          autoCheckOhlc(base, sym).catch(() => {});
-          autoCheckNews(base).catch(() => {});
-        }, 60000);
-      }
+      if (autoRefreshEnabled) autoRefreshTimer = setInterval(() => { checkOhlcSeparate().catch(() => {}); }, 60000);
+    }
+
+    function setDockActive(key) {
+      document.getElementById("dockSignalsBtn").classList.toggle("active", key === "signals");
+      document.getElementById("dockLiveBtn").classList.toggle("active", key === "live");
+      document.getElementById("dockSettingBtn").classList.toggle("active", key === "setting");
     }
 
     async function saveSignal() {
@@ -706,48 +846,46 @@
       renderChips();
     });
 
+    checkOhlcBtn.addEventListener("click", checkOhlcSeparate);
+    scanBtn.addEventListener("click", scanSignalFast);
     watchBtn.addEventListener("click", () => startWatchForSignal(lastResult));
-    document.getElementById("signalsBtn").addEventListener("click", openSignalsModal);
-    document.getElementById("refreshSignalsBtn").addEventListener("click", openSignalsModal);
-    document.getElementById("closeSignalsBtn").addEventListener("click", () => document.getElementById("signalsModal").classList.remove("open"));
+    saveBtn.addEventListener("click", saveSignal);
+    alertBtn.addEventListener("click", sendAlert);
 
-    document.getElementById("sittingBtn").addEventListener("click", openSittingModal);
-    document.getElementById("closeSittingBtn").addEventListener("click", () => document.getElementById("sittingModal").classList.remove("open"));
+    document.getElementById("dockLiveBtn").addEventListener("click", () => {
+      setDockActive("live");
+      document.getElementById("chartPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    document.getElementById("dockSignalsBtn").addEventListener("click", () => { setDockActive("signals"); openSignalsModal(); });
+    document.getElementById("dockSettingBtn").addEventListener("click", () => { setDockActive("setting"); openSittingModal(); });
+
+    document.getElementById("refreshSignalsBtn").addEventListener("click", openSignalsModal);
+    document.getElementById("closeSignalsBtn").addEventListener("click", () => { document.getElementById("signalsModal").classList.remove("open"); setDockActive("live"); });
+    document.getElementById("closeSittingBtn").addEventListener("click", () => { document.getElementById("sittingModal").classList.remove("open"); setDockActive("live"); });
+
     document.getElementById("saveSittingBtn").addEventListener("click", () => {
       const nextUrl = (document.getElementById("setWorkerUrl").value || DEFAULT_WORKER).trim().replace(/\/+$/, "");
-      workerEl.value = nextUrl;
-      localStorage.setItem("qii_ai_worker_url", nextUrl);
+      workerEl.value = nextUrl; localStorage.setItem("qii_ai_worker_url", nextUrl);
       minConfSetting = Number(document.getElementById("setMinConf").value || 70);
       newsWindowMin = Number(document.getElementById("setNewsWindow").value || 30);
       autoRefreshEnabled = document.getElementById("setAutoRefresh").checked;
-      autoWatchEnabled = document.getElementById("setAutoWatch").checked;
       localStorage.setItem("qii_min_conf", String(minConfSetting));
       localStorage.setItem("qii_news_win", String(newsWindowMin));
       localStorage.setItem("qii_auto_refresh", autoRefreshEnabled ? "1" : "0");
-      localStorage.setItem("qii_auto_watch", autoWatchEnabled ? "1" : "0");
+      localStorage.setItem("qii_auto_watch", document.getElementById("setAutoWatch").checked ? "1" : "0");
       applyAutoRefresh();
       document.getElementById("sittingModal").classList.remove("open");
+      setDockActive("live");
     });
+
     document.getElementById("resetSittingBtn").addEventListener("click", () => {
-      localStorage.removeItem("qii_ai_worker_url");
-      localStorage.removeItem("qii_min_conf");
-      localStorage.removeItem("qii_news_win");
-      localStorage.removeItem("qii_auto_refresh");
-      localStorage.removeItem("qii_auto_watch");
-      workerEl.value = DEFAULT_WORKER;
-      minConfSetting = 70;
-      newsWindowMin = 30;
-      autoRefreshEnabled = false;
-      autoWatchEnabled = true;
-      applyAutoRefresh();
-      openSittingModal();
+      ["qii_ai_worker_url","qii_min_conf","qii_news_win","qii_auto_refresh","qii_auto_watch"].forEach((k) => localStorage.removeItem(k));
+      workerEl.value = DEFAULT_WORKER; minConfSetting = 70; newsWindowMin = 30; autoRefreshEnabled = false;
+      applyAutoRefresh(); openSittingModal();
     });
 
     symbolEl.addEventListener("change", () => { mountChart(); renderChips(); });
     document.querySelectorAll("#pillars select").forEach((s) => s.addEventListener("change", () => renderChips()));
-    scanBtn.addEventListener("click", runAutoScan);
-    saveBtn.addEventListener("click", saveSignal);
-    alertBtn.addEventListener("click", sendAlert);
 
     renderTfPills();
     renderChips();
