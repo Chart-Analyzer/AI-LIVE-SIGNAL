@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QiiQii Live Chart Pro — OHLC + News GMT+7 Gate</title>
+  <title>QiiQii Live Chart AI Pro</title>
   <style>
     :root { --bg:#0b0f17; --card:#131a26; --line:#233046; --txt:#e6edf7; --mut:#94a3b8; --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b; --acc:#2563eb; }
     * { box-sizing:border-box; }
     body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--txt); }
-    .wrap { max-width:1160px; margin:0 auto; padding:12px; display:grid; gap:12px; }
+    .wrap { max-width:1180px; margin:0 auto; padding:12px; display:grid; gap:12px; }
     .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--card); border:1px solid var(--line); padding:10px; border-radius:12px; }
     select,button,input { background:#0d131d; color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:14px; }
     button.primary { background:var(--acc); border-color:#3b82f6; font-weight:700; cursor:pointer; }
+    button { cursor:pointer; }
     button:disabled { opacity:.5; cursor:not-allowed; }
     .grid { display:grid; grid-template-columns:1.85fr 1fr; gap:12px; }
     @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
@@ -30,7 +31,9 @@
     .pillar { display:flex; justify-content:space-between; align-items:center; background:#0d131d; border:1px solid var(--line); border-radius:8px; padding:6px 8px; font-size:12px; }
     .pillar select { padding:4px 6px; font-size:12px; }
     .row { display:flex; justify-content:space-between; gap:8px; font-size:13px; border-bottom:1px solid rgba(255,255,255,.06); padding:5px 0; }
-    pre { margin:0; background:#0b0f17; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:11px; overflow:auto; max-height:200px; }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .actions button { flex:1; min-width:120px; }
+    pre { margin:0; background:#0b0f17; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:11px; overflow:auto; max-height:220px; }
   </style>
 </head>
 <body>
@@ -46,10 +49,10 @@
         <option value="60">H1</option>
         <option value="240" selected>H4</option>
       </select>
-      <input id="workerUrl" type="url" placeholder="https://xauusd-pro-engine.workers.dev" style="flex:1;min-width:220px;" />
+      <input id="workerUrl" type="url" value="https://ai.xingxuongg168.workers.dev" style="flex:1;min-width:220px;" />
       <button id="checkOhlcBtn" type="button">Check /ohlc</button>
       <button id="checkNewsBtn" type="button">Check /news</button>
-      <button id="autoConfirmBtn" type="button">Preset: Strict</button>
+      <button id="presetBtn" type="button">Preset 7-Pillar</button>
       <button class="primary" id="scanBtn" type="button" disabled>Scan 7-Pillar</button>
     </div>
 
@@ -61,7 +64,7 @@
       <div class="panel box">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <span id="sigBadge" class="badge NO_TRADE">NO_TRADE</span>
-          <span id="scoreText" style="font-size:12px;color:var(--mut);">Confirm: 0/7</span>
+          <span id="clock" style="font-size:12px;color:var(--mut);">GMT+7</span>
         </div>
 
         <div id="ohlcGate" class="gate err">
@@ -84,14 +87,19 @@
           <div class="pillar" style="grid-column:1/-1;"><span>CISD (Delivery Shift)</span><select data-k="CISD"><option value="OFF">OFF</option><option value="BULL">BULL</option><option value="BEAR">BEAR</option></select></div>
         </div>
 
-        <div class="row"><span>Min Confirm Gate</span><strong>5 / 7 + LIQ + CISD</strong></div>
+        <div class="row"><span>Confluence / Score</span><strong id="conf">-</strong></div>
         <div class="row"><span>OHLC Source</span><strong id="ohlcSrc">-</strong></div>
-        <div class="row"><span>Red News (GMT+7)</span><strong id="redNewsTitle">-</strong></div>
         <div class="row"><span>Entry Zone</span><strong id="entry">-</strong></div>
         <div class="row"><span>SL</span><strong id="sl">-</strong></div>
         <div class="row"><span>TP1 / TP2 / TP3</span><strong id="tps">-</strong></div>
         <div class="row"><span>R:R</span><strong id="rr">-</strong></div>
         <div style="font-size:12px;color:var(--mut);" id="inv">Invalidation: -</div>
+
+        <div class="actions">
+          <button id="saveBtn" type="button" disabled>Save Signal</button>
+          <button id="alertBtn" type="button" disabled>Send Telegram</button>
+        </div>
+
         <pre id="raw">{}</pre>
       </div>
     </div>
@@ -99,19 +107,36 @@
 
   <script src="https://s3.tradingview.com/tv.js"></script>
   <script>
+    const DEFAULT_WORKER = "https://ai.xingxuongg168.workers.dev";
     const PILLARS = ["ICT", "MSNR", "SMC", "CRT", "SMT", "LIQ", "CISD"];
     const MIN_CANDLES = 20;
     const NEWS_WINDOW_MS = 30 * 60 * 1000;
+
     const symbolEl = document.getElementById("symbol");
     const intervalEl = document.getElementById("interval");
     const workerEl = document.getElementById("workerUrl");
     const scanBtn = document.getElementById("scanBtn");
+    const saveBtn = document.getElementById("saveBtn");
+    const alertBtn = document.getElementById("alertBtn");
     const ohlcGateEl = document.getElementById("ohlcGate");
     const newsGateEl = document.getElementById("newsGate");
-    workerEl.value = localStorage.getItem("qii_pro_worker_url") || "";
+
+    workerEl.value = localStorage.getItem("qii_ai_worker_url") || DEFAULT_WORKER;
 
     let verifiedOhlc = null;
     let newsState = { checked: false, blocked: false, event: null };
+    let lastResult = null;
+
+    function getBaseUrl() {
+      const base = (workerEl.value || DEFAULT_WORKER).trim().replace(/\/+$/, "");
+      localStorage.setItem("qii_ai_worker_url", base);
+      return base;
+    }
+
+    function updateClock() {
+      const t = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Bangkok", hour12: false });
+      document.getElementById("clock").textContent = "GMT+7 " + t;
+    }
 
     function mountChart() {
       document.getElementById("tv_chart").innerHTML = "";
@@ -147,236 +172,173 @@
       newsState = { checked: false, blocked: false, event: null };
       newsGateEl.className = "gate warn";
       newsGateEl.innerHTML = `<span>News Gate (GMT+7): ${reason}</span><strong id="newsStatus">PENDING</strong>`;
-      document.getElementById("redNewsTitle").textContent = "-";
       syncScanButton();
     }
 
-    function extractCandles(payload) {
-      if (Array.isArray(payload?.candles)) return payload.candles;
-      if (Array.isArray(payload?.data)) return payload.data;
-      if (Array.isArray(payload?.ohlc)) return payload.ohlc;
-      if (Array.isArray(payload?.values)) return payload.values;
-      return [];
+    function renderBadge(sig) {
+      const badge = document.getElementById("sigBadge");
+      badge.textContent = sig;
+      badge.className = "badge " + (["BUY", "SELL", "DATA_UNAVAILABLE", "NEWS_LOCK"].includes(sig) ? sig : "NO_TRADE");
     }
 
-    function extractEvents(payload) {
-      if (Array.isArray(payload?.events)) return payload.events;
-      if (Array.isArray(payload?.news)) return payload.news;
-      if (Array.isArray(payload?.data)) return payload.data;
-      return [];
-    }
-
-    function parseEventTimeMs(ev) {
-      const raw = ev?.timeUtc || ev?.timeIso || ev?.timestamp || ev?.date || "";
-      if (typeof raw === "number") return raw < 1e12 ? raw * 1000 : raw;
-      const ms = Date.parse(raw);
-      return Number.isNaN(ms) ? NaN : ms;
+    function getPillars() {
+      const map = {};
+      document.querySelectorAll("#pillars select").forEach((s) => { map[s.dataset.k] = s.value; });
+      const bull = PILLARS.filter((k) => map[k] === "BULL").length;
+      const bear = PILLARS.filter((k) => map[k] === "BEAR").length;
+      const okBull = bull >= 5 && bull > bear && map.LIQ === "BULL" && map.CISD === "BULL";
+      const okBear = bear >= 5 && bear > bull && map.LIQ === "BEAR" && map.CISD === "BEAR";
+      const candidate = okBull ? "BUY" : okBear ? "SELL" : "NO_TRADE";
+      return { map, candidate, count: Math.max(bull, bear) };
     }
 
     async function checkOhlc() {
-      const base = workerEl.value.trim().replace(/\/+$/, "");
-      if (!base) return alert("ដាក់ Worker URL ជាមុនសិន");
-      localStorage.setItem("qii_pro_worker_url", base);
-
-      const apiSymbol = symbolEl.selectedOptions[0].dataset.api;
+      const base = getBaseUrl();
+      const sym = symbolEl.selectedOptions[0].dataset.api;
       const tf = intervalEl.value;
       const btn = document.getElementById("checkOhlcBtn");
-      btn.disabled = true;
-      btn.textContent = "Checking...";
-
+      btn.disabled = true; btn.textContent = "OHLC...";
       try {
-        let res = await fetch(`${base}/ohlc?symbol=${encodeURIComponent(apiSymbol)}&interval=${encodeURIComponent(tf)}`);
-        if (!res.ok && res.status === 405) {
-          res = await fetch(`${base}/ohlc`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ symbol: apiSymbol, timeframe: tf })
-          });
-        }
+        const res = await fetch(`${base}/ohlc?symbol=${encodeURIComponent(sym)}&interval=${encodeURIComponent(tf)}`);
         const data = await res.json();
-        const candles = extractCandles(data);
-        const valid = res.ok && candles.length >= MIN_CANDLES && data?.error !== "OHLC_UNAVAILABLE";
-
-        if (!valid) {
+        const candles = Array.isArray(data?.candles) ? data.candles : [];
+        if (!res.ok || candles.length < MIN_CANDLES) {
           invalidateOhlc("UNAVAILABLE");
-          renderBadge("DATA_UNAVAILABLE", getConfirmations().count);
-          document.getElementById("raw").textContent = JSON.stringify({ gate: "OHLC_FAILED", status: res.status, count: candles.length, data }, null, 2);
+          renderBadge("DATA_UNAVAILABLE");
+          document.getElementById("raw").textContent = JSON.stringify(data, null, 2);
           return;
         }
-
-        verifiedOhlc = { symbol: apiSymbol, timeframe: tf, count: candles.length, source: data.source || data.provider || "worker/ohlc" };
+        verifiedOhlc = { symbol: sym, interval: tf, count: candles.length, source: data.source || "worker" };
         ohlcGateEl.className = "gate ok";
         ohlcGateEl.innerHTML = `<span>OHLC Gate: VERIFIED</span><strong>${candles.length} candles</strong>`;
         document.getElementById("ohlcSrc").textContent = verifiedOhlc.source;
         syncScanButton();
-        document.getElementById("raw").textContent = JSON.stringify({ gate: "OHLC_PASSED", ...verifiedOhlc }, null, 2);
-      } catch (err) {
+        document.getElementById("raw").textContent = JSON.stringify({ gate: "OHLC_OK", ...verifiedOhlc }, null, 2);
+      } catch (e) {
         invalidateOhlc("ERROR");
-        document.getElementById("raw").textContent = "OHLC Error: " + err.message;
+        document.getElementById("raw").textContent = "OHLC Error: " + e.message;
       } finally {
-        btn.disabled = false;
-        btn.textContent = "Check /ohlc";
+        btn.disabled = false; btn.textContent = "Check /ohlc";
       }
     }
 
     async function checkNews() {
-      const base = workerEl.value.trim().replace(/\/+$/, "");
-      if (!base) return alert("ដាក់ Worker URL ជាមុនសិន");
-      localStorage.setItem("qii_pro_worker_url", base);
-
+      const base = getBaseUrl();
       const btn = document.getElementById("checkNewsBtn");
-      btn.disabled = true;
-      btn.textContent = "News...";
-
+      btn.disabled = true; btn.textContent = "News...";
       try {
-        const res = await fetch(`${base}/news?tz=Asia/Phnom_Penh`);
+        const res = await fetch(`${base}/news`);
         const data = await res.json();
-        const events = extractEvents(data);
-        const nowMs = Date.now();
-
-        const redHit = events.find((ev) => {
-          const impact = String(ev?.impact || ev?.level || ev?.volatility || "").toUpperCase();
-          const isHigh = impact === "HIGH" || impact === "RED" || impact === "3";
-          if (!isHigh) return false;
-          const evMs = parseEventTimeMs(ev);
-          if (Number.isNaN(evMs)) return Boolean(ev?.activeNow);
-          return Math.abs(evMs - nowMs) <= NEWS_WINDOW_MS;
+        const now = Date.now();
+        const events = Array.isArray(data?.events) ? data.events : [];
+        const hit = events.find((ev) => {
+          if (String(ev?.impact || "").toUpperCase() !== "HIGH") return false;
+          const ms = Date.parse(ev?.timeIso || ev?.timeUtc || "");
+          return !Number.isNaN(ms) && Math.abs(ms - now) <= NEWS_WINDOW_MS;
         });
-
-        const blocked = Boolean(data?.blocked || redHit);
-        const title = redHit?.title || redHit?.event || data?.event || (blocked ? "High Impact USD News" : "CLEAR");
-
+        const blocked = Boolean(data?.blocked || hit);
+        const title = hit?.title || data?.event || (blocked ? "High Impact USD News" : "CLEAR");
         newsState = { checked: true, blocked, event: blocked ? title : null };
         if (blocked) {
           newsGateEl.className = "gate err";
-          newsGateEl.innerHTML = `<span>News Gate (GMT+7): BLOCKED</span><strong>RED NEWS</strong>`;
-          document.getElementById("redNewsTitle").textContent = title;
-          renderBadge("NEWS_LOCK", getConfirmations().count);
-          document.getElementById("inv").textContent = `Invalidation: Locked by GMT+7 red news (${title})`;
+          newsGateEl.innerHTML = `<span>News Gate (GMT+7): BLOCKED</span><strong>${title}</strong>`;
+          renderBadge("NEWS_LOCK");
         } else {
           newsGateEl.className = "gate ok";
           newsGateEl.innerHTML = `<span>News Gate (GMT+7): CLEAR</span><strong>SAFE</strong>`;
-          document.getElementById("redNewsTitle").textContent = "None (±30m)";
         }
         syncScanButton();
-        document.getElementById("raw").textContent = JSON.stringify({ gate: blocked ? "NEWS_BLOCKED" : "NEWS_CLEAR", tz: "Asia/Phnom_Penh", event: title }, null, 2);
-      } catch (err) {
+        document.getElementById("raw").textContent = JSON.stringify({ gate: blocked ? "NEWS_LOCK" : "NEWS_CLEAR", event: title }, null, 2);
+      } catch (e) {
         resetNewsGate("ERROR");
-        document.getElementById("raw").textContent = "News Error: " + err.message;
+        document.getElementById("raw").textContent = "News Error: " + e.message;
       } finally {
-        btn.disabled = false;
-        btn.textContent = "Check /news";
+        btn.disabled = false; btn.textContent = "Check /news";
       }
-    }
-
-    function getConfirmations() {
-      const map = {};
-      document.querySelectorAll("#pillars select").forEach((s) => { map[s.dataset.k] = s.value; });
-      const bullCount = PILLARS.filter((k) => map[k] === "BULL").length;
-      const bearCount = PILLARS.filter((k) => map[k] === "BEAR").length;
-      const hasLiqAndCisdBull = map.LIQ === "BULL" && map.CISD === "BULL";
-      const hasLiqAndCisdBear = map.LIQ === "BEAR" && map.CISD === "BEAR";
-
-      let candidate = "NO_TRADE";
-      let count = 0;
-      if (bullCount >= 5 && bullCount > bearCount && hasLiqAndCisdBull) {
-        candidate = "BUY";
-        count = bullCount;
-      } else if (bearCount >= 5 && bearCount > bullCount && hasLiqAndCisdBear) {
-        candidate = "SELL";
-        count = bearCount;
-      } else {
-        count = Math.max(bullCount, bearCount);
-      }
-      return { map, candidate, count };
-    }
-
-    function renderBadge(signal, count) {
-      const badge = document.getElementById("sigBadge");
-      badge.textContent = signal;
-      badge.className = "badge " + (["BUY", "SELL", "DATA_UNAVAILABLE", "NEWS_LOCK"].includes(signal) ? signal : "NO_TRADE");
-      document.getElementById("scoreText").textContent = `Confirm: ${count}/7`;
-    }
-
-    function cyclePreset() {
-      const selects = [...document.querySelectorAll("#pillars select")];
-      const preset = ["BULL", "BULL", "BULL", "OFF", "BULL", "BULL", "BULL"];
-      selects.forEach((s, i) => { s.value = preset[i] || "OFF"; });
-      renderBadge("NO_TRADE", getConfirmations().count);
     }
 
     async function runScan() {
-      if (newsState.blocked) {
-        renderBadge("NEWS_LOCK", getConfirmations().count);
-        return;
-      }
-      if (!verifiedOhlc || verifiedOhlc.count < MIN_CANDLES) {
-        invalidateOhlc("CHECK /ohlc FIRST");
-        renderBadge("DATA_UNAVAILABLE", getConfirmations().count);
-        return;
-      }
+      if (newsState.blocked) return renderBadge("NEWS_LOCK");
+      if (!verifiedOhlc || verifiedOhlc.count < MIN_CANDLES) return renderBadge("DATA_UNAVAILABLE");
 
-      const base = workerEl.value.trim().replace(/\/+$/, "");
-      const apiSymbol = symbolEl.selectedOptions[0].dataset.api;
+      const base = getBaseUrl();
+      const sym = symbolEl.selectedOptions[0].dataset.api;
       const smtPair = symbolEl.selectedOptions[0].dataset.smt;
-      const { map, candidate, count } = getConfirmations();
+      const { map, candidate, count } = getPillars();
 
-      if (candidate === "NO_TRADE") {
-        const inv = "Missing 5/7 alignment or LIQ + CISD confirmation";
-        renderBadge("NO_TRADE", count);
-        document.getElementById("inv").textContent = "Invalidation: " + inv;
-        document.getElementById("raw").textContent = JSON.stringify({ signal: "NO_TRADE", ohlcGate: verifiedOhlc.count, newsGate: "CLEAR", pillars: map, reason: inv }, null, 2);
-        return;
-      }
-
-      const btn = document.getElementById("scanBtn");
-      btn.disabled = true;
-      btn.textContent = "Scanning...";
-
+      scanBtn.disabled = true; scanBtn.textContent = "Scanning...";
       try {
         const res = await fetch(`${base}/analyze`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            symbol: apiSymbol,
+            symbol: sym,
             smtPair,
             timeframe: intervalEl.value,
-            timezone: "Asia/Phnom_Penh",
-            ohlcMeta: verifiedOhlc,
-            newsMeta: newsState,
             pillars: map,
-            requiredPillars: PILLARS,
             candidateSignal: candidate,
             confirmCount: count
           })
         });
         const data = await res.json();
-        const finalSig = data.signal || "NO_TRADE";
-        renderBadge(finalSig, count);
+        lastResult = data;
+        const sig = data.signal || "NO_TRADE";
+        renderBadge(sig);
+        document.getElementById("conf").textContent = `${data.confluence ?? "-"}% (${data.pillarScore || count + "/7"})`;
         document.getElementById("entry").textContent = Array.isArray(data.entryZone) ? data.entryZone.join(" - ") : "-";
         document.getElementById("sl").textContent = data.sl ?? "-";
         document.getElementById("tps").textContent = `${data.tp1 ?? "-"} / ${data.tp2 ?? "-"} / ${data.tp3 ?? "-"}`;
         document.getElementById("rr").textContent = data.rr ?? "-";
         document.getElementById("inv").textContent = "Invalidation: " + (data.invalidation || "-");
         document.getElementById("raw").textContent = JSON.stringify(data, null, 2);
-      } catch (err) {
-        document.getElementById("raw").textContent = "Error: " + err.message;
+        saveBtn.disabled = false;
+        alertBtn.disabled = false;
+      } catch (e) {
+        document.getElementById("raw").textContent = "Scan Error: " + e.message;
       } finally {
         syncScanButton();
-        btn.textContent = "Scan 7-Pillar";
+        scanBtn.textContent = "Scan 7-Pillar";
       }
     }
+
+    async function saveSignal() {
+      if (!lastResult) return;
+      const base = getBaseUrl();
+      const res = await fetch(`${base}/save-signal`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(lastResult)
+      });
+      document.getElementById("raw").textContent = JSON.stringify(await res.json(), null, 2);
+    }
+
+    async function sendAlert() {
+      if (!lastResult) return;
+      const base = getBaseUrl();
+      const msg = `<b>${lastResult.symbol}</b> (${lastResult.interval}) → <b>${lastResult.signal}</b>\nConf: ${lastResult.confluence}% | R:R: ${lastResult.rr || "-"}\nEntry: ${Array.isArray(lastResult.entryZone) ? lastResult.entryZone.join("-") : "-"} | SL: ${lastResult.sl || "-"}`;
+      const res = await fetch(`${base}/alert`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ symbol: lastResult.symbol, signal: lastResult.signal, message: msg })
+      });
+      document.getElementById("raw").textContent = JSON.stringify(await res.json(), null, 2);
+    }
+
+    document.getElementById("presetBtn").addEventListener("click", () => {
+      const vals = ["BULL", "BULL", "BULL", "OFF", "BULL", "BULL", "BULL"];
+      [...document.querySelectorAll("#pillars select")].forEach((s, i) => { s.value = vals[i] || "OFF"; });
+    });
 
     symbolEl.addEventListener("change", () => { invalidateOhlc("SYMBOL CHANGED"); mountChart(); });
     intervalEl.addEventListener("change", () => { invalidateOhlc("TF CHANGED"); mountChart(); });
     document.getElementById("checkOhlcBtn").addEventListener("click", checkOhlc);
     document.getElementById("checkNewsBtn").addEventListener("click", checkNews);
-    document.getElementById("autoConfirmBtn").addEventListener("click", cyclePreset);
-    document.getElementById("scanBtn").addEventListener("click", runScan);
-    document.querySelectorAll("#pillars select").forEach((s) => {
-      s.addEventListener("change", () => renderBadge("NO_TRADE", getConfirmations().count));
-    });
+    scanBtn.addEventListener("click", runScan);
+    saveBtn.addEventListener("click", saveSignal);
+    alertBtn.addEventListener("click", sendAlert);
 
+    setInterval(updateClock, 1000);
+    updateClock();
     mountChart();
   </script>
 </body>
