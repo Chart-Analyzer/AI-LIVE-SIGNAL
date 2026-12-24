@@ -3,216 +3,266 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>XAU/USD AI Live Scanner</title>
+  <title>Chart Analyzer — XAUUSD</title>
   <style>
-    :root{--bg:#0b0f17;--card:#121826;--muted:#8fa0b8;--text:#e8eef8;--acc:#f5b700;--ok:#16a34a;--bad:#dc2626;--line:#222c40}
+    :root{
+      --bg:#070a10;--panel:#0e1420;--card:#121a29;--line:#233047;
+      --text:#e8eef9;--muted:#8899b3;--gold:#f6c324;--teal:#22d3ee;
+      --up:#16a34a;--down:#ef4444;
+    }
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-    body{margin:0;background:var(--bg);color:var(--text);padding:14px}
-    .wrap{max-width:920px;margin:0 auto;display:grid;gap:12px}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-    .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-    h1{margin:0;font-size:18px}
-    .muted{color:var(--muted);font-size:13px}
-    button,input{background:#0c111b;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px}
-    button{cursor:pointer}
-    button.primary{background:var(--acc);color:#111;border:none;font-weight:700}
-    canvas{width:100%;height:300px;background:#090d14;border-radius:10px;border:1px solid var(--line);display:block}
-    .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-    @media(max-width:640px){.grid4{grid-template-columns:repeat(2,1fr)}}
-    .kpi{background:#0c111b;border:1px solid var(--line);border-radius:10px;padding:10px}
-    .kpi .l{color:var(--muted);font-size:11px}.kpi .v{font-size:16px;font-weight:700;margin-top:4px}
-    .sig{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:700;font-size:13px}
-    .BUY{background:rgba(22,163,74,.2);color:#4ade80}.SELL{background:rgba(220,38,38,.2);color:#f87171}.WAIT{background:rgba(245,183,0,.2);color:#facc15}
-    pre{white-space:pre-wrap;background:#090d14;padding:10px;border-radius:10px;border:1px solid var(--line);font-size:12px;margin:8px 0 0}
+    body{margin:0;background:var(--bg);color:var(--text)}
+    .topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);background:#0a0f18;position:sticky;top:0;z-index:10}
+    .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+    .pill{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+    .wrap{max-width:560px;margin:0 auto;padding:12px;display:grid;gap:10px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+    .row-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+    h1{margin:0;font-size:20px}
+    .sub{color:var(--muted);font-size:11px;margin-top:3px}
+    .btn-scan{background:var(--gold);color:#111;border:none;border-radius:10px;padding:9px 14px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
+    .tf-row{display:grid;grid-template-columns:92px repeat(5,1fr);gap:5px;align-items:center;margin-top:10px}
+    .tf-lbl{font-size:11px;color:var(--muted);font-weight:700}
+    .tf-btn{background:#0b101a;color:var(--muted);border:1px solid var(--line);border-radius:7px;padding:6px 0;font-size:12px;font-weight:700;cursor:pointer}
+    .tf-btn.active{background:#153652;color:#7dd3fc;border-color:#2563eb}
+    .sync-bar{display:grid;grid-template-columns:86px 1fr auto auto;gap:6px;margin-top:10px}
+    .sym{background:#0b101a;border:1px solid var(--line);border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:var(--gold)}
+    input{background:#0b101a;border:1px solid var(--line);border-radius:9px;padding:8px 10px;color:var(--text);font-size:13px;width:100%}
+    .btn{background:#111927;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:8px 11px;font-size:12px;font-weight:700;cursor:pointer}
+    .nudge{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+    .nudge button{background:#0b101a;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 0;font-size:12px;cursor:pointer}
+    .nudge button.cur{color:var(--teal);border-color:#0e7490;background:#08202c}
+    .auto-note{margin-top:8px;background:#19160b;border:1px solid #4a3b12;color:#facc15;border-radius:9px;padding:7px 10px;font-size:11px}
+    .chart-box{background:#06090f;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+    .chart-head{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);font-size:12px}
+    canvas{width:100%;height:340px;display:block}
+    .result{margin-top:10px;background:#090e17;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;white-space:pre-wrap}
+    .sig-tag{display:inline-block;padding:2px 8px;border-radius:6px;font-weight:800;font-size:11px;margin-bottom:6px}
+    .BUY{background:rgba(22,163,74,.2);color:#4ade80}.SELL{background:rgba(239,68,68,.2);color:#f87171}.WAIT{background:rgba(246,195,36,.2);color:#facc15}
   </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="card row">
-    <div>
-      <h1>XAU/USD AI Live Scanner</h1>
-      <div class="muted" id="status">កំពុងត្រៀម...</div>
-    </div>
-    <div class="row">
-      <input id="apiKey" type="password" placeholder="Gemini API Key (ស្រេចចិត្ត)" style="width:210px" />
-      <button onclick="refreshPrice()">ទាញតម្លៃ</button>
-      <button class="primary" onclick="scanSignal()">វិភាគ Signal ភ្លាមៗ</button>
-    </div>
+  <div class="topbar">
+    <div class="brand">☰ Chart Analyzer <span class="pill">WR 0%</span></div>
+    <div class="pill">EN | KM</div>
   </div>
 
-  <div class="card">
-    <canvas id="chart" width="880" height="300"></canvas>
-    <div class="grid4">
-      <div class="kpi"><div class="l">តម្លៃបច្ចុប្បន្ន</div><div class="v" id="px">--</div></div>
-      <div class="kpi"><div class="l">RSI (14)</div><div class="v" id="rsi">--</div></div>
-      <div class="kpi"><div class="l">EMA 20 / 50</div><div class="v" id="ema">--</div></div>
-      <div class="kpi"><div class="l">ATR (14)</div><div class="v" id="atr">--</div></div>
-    </div>
-  </div>
+  <div class="wrap">
+    <div class="card">
+      <div class="row-hd">
+        <div>
+          <h1>Live Chart</h1>
+          <div class="sub">XAUUSD (H4 + M15) • ICT + MSNR + SMC + CRT + SMT / LIQ</div>
+        </div>
+        <button class="btn-scan" onclick="fullLiveScan()">⚡ FULL LIVE SCAN</button>
+      </div>
 
-  <div class="card">
-    <div class="row">
-      <strong>លទ្ធផល Signal</strong>
-      <span id="sigBadge" class="sig WAIT">WAIT</span>
+      <div class="tf-row" id="entryTf">
+        <span class="tf-lbl">ENTRY TF:</span>
+        <button class="tf-btn" data-tf="M5">M5</button>
+        <button class="tf-btn active" data-tf="M15">M15</button>
+        <button class="tf-btn" data-tf="M30">M30</button>
+        <button class="tf-btn" data-tf="H1">H1</button>
+        <button class="tf-btn" data-tf="H4">H4</button>
+      </div>
+
+      <div class="tf-row" id="macroTf">
+        <span class="tf-lbl">MACRO HTF:</span>
+        <button class="tf-btn" data-tf="M5">M5</button>
+        <button class="tf-btn" data-tf="M15">M15</button>
+        <button class="tf-btn" data-tf="M30">M30</button>
+        <button class="tf-btn" data-tf="H1">H1</button>
+        <button class="tf-btn active" data-tf="H4">H4</button>
+      </div>
+
+      <div class="sync-bar">
+        <div class="sym">XAUUSD</div>
+        <input id="priceInput" type="number" step="0.01" placeholder="តម្លៃ (ទាញក៏បាន / វាយក៏បាន)" />
+        <button class="btn" onclick="syncPrice()">↻ Sync</button>
+        <button class="btn" onclick="clearPrice()">✕</button>
+      </div>
+
+      <div class="nudge">
+        <button onclick="nudge(-5)">-5.0</button>
+        <button onclick="nudge(-1)">-1.0</button>
+        <button class="cur" onclick="syncPrice()">● Current</button>
+        <button onclick="nudge(1)">+1.0</button>
+        <button onclick="nudge(5)">+5.0</button>
+      </div>
+
+      <div class="auto-note" id="statusBar">
+        ▲ GRAPH AUTO MODE • រង់ចាំ Sync តម្លៃ ឬចុច FULL LIVE SCAN
+      </div>
     </div>
-    <pre id="out">ចុច "វិភាគ Signal ភ្លាមៗ" ដើម្បីស្កេន។</pre>
+
+    <div class="chart-box">
+      <div class="chart-head">
+        <span>🟡 Gold Spot / U.S. Dollar • <strong id="hdrPx">--</strong></span>
+        <span id="hdrMeta" style="color:var(--muted)">M15 / H4</span>
+      </div>
+      <canvas id="chart" width="540" height="340"></canvas>
+    </div>
+
+    <div class="card" id="signalCard" style="display:none">
+      <span class="sig-tag WAIT" id="sigTag">WAIT</span>
+      <div class="result" id="sigText"></div>
+    </div>
   </div>
-</div>
 
 <script>
-const statusEl = document.getElementById('status');
+const API_BASE = "http://localhost:3000"; // ប្តូរទៅ URL Backend របស់អ្នកពេល Deploy
+let entryTf = "M15", macroTf = "H4";
 let candles = [];
+let currentPrice = 3642.85;
 
-function seedFromSpot(spot) {
-  candles = [];
-  let p = spot - 8;
-  for (let i = 0; i < 60; i++) {
+function bindTfGroup(id, setter) {
+  document.querySelectorAll(`#${id} .tf-btn`).forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(`#${id} .tf-btn`).forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      setter(btn.dataset.tf);
+      document.getElementById("hdrMeta").textContent = `${entryTf} / ${macroTf}`;
+    };
+  });
+}
+bindTfGroup("entryTf", v => entryTf = v);
+bindTfGroup("macroTf", v => macroTf = v);
+
+function makeCandlesAround(price, count = 48) {
+  const out = [];
+  let p = price - 14;
+  for (let i = 0; i < count; i++) {
     const o = p;
-    const move = (Math.random() - 0.48) * 3.2;
-    const c = +(o + move).toFixed(2);
-    const h = +(Math.max(o, c) + Math.random() * 1.8).toFixed(2);
-    const l = +(Math.min(o, c) - Math.random() * 1.8).toFixed(2);
-    candles.push({ o, h, l, c });
+    const c = +(o + (Math.random() - 0.46) * 2.2).toFixed(2);
+    const h = +(Math.max(o, c) + Math.random() * 1.4).toFixed(2);
+    const l = +(Math.min(o, c) - Math.random() * 1.4).toFixed(2);
+    out.push({ o, h, l, c, v: Math.floor(80 + Math.random() * 260) });
     p = c;
   }
-  candles[candles.length - 1].c = +spot.toFixed(2);
-}
-
-async function fetchSpot() {
-  const endpoints = [
-    async () => {
-      const r = await fetch('https://api.gold-api.com/price/XAU');
-      if (!r.ok) throw 0;
-      const d = await r.json();
-      return Number(d.price);
-    },
-    async () => {
-      const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=pax-gold&vs_currencies=usd');
-      if (!r.ok) throw 0;
-      const d = await r.json();
-      return Number(d['pax-gold'].usd);
-    }
-  ];
-  for (const fn of endpoints) {
-    try {
-      const v = await fn();
-      if (v > 500) return v;
-    } catch (_) {}
-  }
-  throw new Error('មិនអាចទាញតម្លៃពី API ក្រៅបាន (CORS/Network)');
-}
-
-function ema(arr, len) {
-  const k = 2 / (len + 1);
-  let e = arr[0];
-  for (let i = 1; i < arr.length; i++) e = arr[i] * k + e * (1 - k);
-  return e;
-}
-
-function calcIndicators() {
-  const closes = candles.map(x => x.c);
-  const e20 = ema(closes.slice(-40), 20);
-  const e50 = ema(closes.slice(-60), 50);
-  let gains = 0, losses = 0;
-  for (let i = closes.length - 14; i < closes.length; i++) {
-    const d = closes[i] - closes[i - 1];
-    if (d >= 0) gains += d; else losses -= d;
-  }
-  const rs = losses === 0 ? 100 : gains / losses;
-  const rsi = 100 - 100 / (1 + rs);
-  let trSum = 0;
-  for (let i = candles.length - 14; i < candles.length; i++) {
-    const cur = candles[i], prev = candles[i - 1];
-    trSum += Math.max(cur.h - cur.l, Math.abs(cur.h - prev.c), Math.abs(cur.l - prev.c));
-  }
-  const atr = trSum / 14;
-  return { last: closes.at(-1), e20, e50, rsi, atr };
+  out[out.length - 1].c = +Number(price).toFixed(2);
+  return out;
 }
 
 function drawChart() {
-  const cv = document.getElementById('chart');
-  const ctx = cv.getContext('2d');
+  const cv = document.getElementById("chart");
+  const ctx = cv.getContext("2d");
   ctx.clearRect(0, 0, cv.width, cv.height);
   if (!candles.length) return;
-  const highs = candles.map(x => x.h), lows = candles.map(x => x.l);
-  const maxP = Math.max(...highs), minP = Math.min(...lows);
-  const pad = 24, w = cv.width - pad * 2, h = cv.height - pad * 2;
-  const y = p => pad + (1 - (p - minP) / (maxP - minP || 1)) * h;
-  const step = w / candles.length;
 
-  candles.forEach((k, i) => {
-    const x = pad + i * step + step * 0.5;
-    const up = k.c >= k.o;
-    ctx.strokeStyle = up ? '#22c55e' : '#ef4444';
-    ctx.fillStyle = up ? '#22c55e' : '#ef4444';
-    ctx.beginPath(); ctx.moveTo(x, y(k.h)); ctx.lineTo(x, y(k.l)); ctx.stroke();
-    const top = Math.min(y(k.o), y(k.c));
-    const bh = Math.max(2, Math.abs(y(k.c) - y(k.o)));
-    ctx.fillRect(x - step * 0.3, top, step * 0.6, bh);
+  const rightAxis = 62, bottomAxis = 24, topPad = 14;
+  const plotW = cv.width - rightAxis;
+  const plotH = cv.height - bottomAxis - topPad;
+
+  const highs = candles.map(c => c.h);
+  const lows = candles.map(c => c.l);
+  const maxP = Math.max(...highs), minP = Math.min(...lows);
+  const yOf = p => topPad + (1 - (p - minP) / (maxP - minP || 1)) * plotH;
+
+  ctx.strokeStyle = "#162033";
+  ctx.fillStyle = "#7c8fa8";
+  ctx.font = "10px monospace";
+  for (let i = 0; i <= 5; i++) {
+    const p = minP + ((maxP - minP) * i) / 5;
+    const y = yOf(p);
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
+    ctx.fillText(p.toFixed(2), plotW + 6, y + 3);
+  }
+
+  const step = plotW / candles.length;
+  const maxV = Math.max(...candles.map(c => c.v || 1));
+  candles.forEach((c, i) => {
+    const x = i * step + step * 0.5;
+    const up = c.c >= c.o;
+    const col = up ? "#16a34a" : "#ef4444";
+
+    const vh = ((c.v || 1) / maxV) * 44;
+    ctx.fillStyle = up ? "rgba(22,163,74,.35)" : "rgba(239,68,68,.35)";
+    ctx.fillRect(x - step * 0.32, topPad + plotH - vh, step * 0.64, vh);
+
+    ctx.strokeStyle = col;
+    ctx.beginPath(); ctx.moveTo(x, yOf(c.h)); ctx.lineTo(x, yOf(c.l)); ctx.stroke();
+
+    const yO = yOf(c.o), yC = yOf(c.c);
+    ctx.fillStyle = col;
+    ctx.fillRect(x - step * 0.3, Math.min(yO, yC), step * 0.6, Math.max(2, Math.abs(yC - yO)));
+  });
+
+  const lastY = yOf(currentPrice);
+  ctx.fillStyle = "#0ea5e9";
+  ctx.fillRect(plotW, lastY - 9, rightAxis, 18);
+  ctx.fillStyle = "#fff";
+  ctx.fillText(currentPrice.toFixed(2), plotW + 6, lastY + 3);
+
+  ctx.fillStyle = "#7c8fa8";
+  ["09:00","12:00","15:00","18:00","21:00"].forEach((t, idx) => {
+    ctx.fillText(t, (idx * (plotW - 30)) / 4 + 4, cv.height - 6);
   });
 }
 
-async function refreshPrice() {
+function setPrice(px, note) {
+  currentPrice = +Number(px).toFixed(2);
+  document.getElementById("priceInput").value = currentPrice;
+  document.getElementById("hdrPx").textContent = currentPrice.toFixed(2);
+  candles = makeCandlesAround(currentPrice);
+  drawChart();
+  if (note) document.getElementById("statusBar").textContent = note;
+}
+
+function nudge(delta) {
+  const base = Number(document.getElementById("priceInput").value) || currentPrice;
+  setPrice(base + delta, `▲ កែតម្លៃបណ្តោះអាសន្ន: ${(base + delta).toFixed(2)}`);
+}
+
+function clearPrice() {
+  document.getElementById("priceInput").value = "";
+}
+
+async function syncPrice() {
   try {
-    statusEl.textContent = 'កំពុងទាញតម្លៃមាស...';
-    const spot = await fetchSpot();
-    seedFromSpot(spot);
-    const ind = calcIndicators();
-    document.getElementById('px').textContent = spot.toFixed(2);
-    document.getElementById('rsi').textContent = ind.rsi.toFixed(1);
-    document.getElementById('ema').textContent = `${ind.e20.toFixed(1)} / ${ind.e50.toFixed(1)}`;
-    document.getElementById('atr').textContent = ind.atr.toFixed(2);
-    drawChart();
-    statusEl.textContent = 'បានធ្វើបច្ចុប្បន្នភាពតម្លៃផ្ទាល់';
-    return ind;
-  } catch (e) {
-    statusEl.textContent = e.message;
-    document.getElementById('out').textContent = 'កំហុស៖ ' + e.message;
-    return null;
-  }
-}
-
-async function scanSignal() {
-  const ind = await refreshPrice();
-  if (!ind) return;
-  const key = document.getElementById('apiKey').value.trim();
-  let signal;
-
-  if (key) {
-    try {
-      const prompt = `Analyze XAU/USD: price=${ind.last}, ema20=${ind.e20.toFixed(2)}, ema50=${ind.e50.toFixed(2)}, rsi14=${ind.rsi.toFixed(1)}, atr14=${ind.atr.toFixed(2)}. Return JSON {"action":"BUY|SELL|WAIT","entry":number,"sl":number,"tp1":number,"tp2":number,"reason_km":"string"}`;
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } })
-      });
-      const j = await r.json();
-      signal = JSON.parse(j.candidates[0].content.parts[0].text);
-    } catch (e) {
-      signal = null;
+    const r = await fetch(`${API_BASE}/api/scan?tf=${encodeURIComponent(entryTf)}`);
+    if (!r.ok) throw new Error("API error");
+    const d = await r.json();
+    const px = d?.indicators?.last || d?.signal?.entry;
+    if (px) {
+      if (Array.isArray(d.candles) && d.candles.length) {
+        currentPrice = +Number(px).toFixed(2);
+        document.getElementById("priceInput").value = currentPrice;
+        document.getElementById("hdrPx").textContent = currentPrice.toFixed(2);
+        candles = d.candles;
+        drawChart();
+      } else {
+        setPrice(px);
+      }
+      document.getElementById("statusBar").textContent = `▲ Sync ពី ${d.source || "API"} (${entryTf}/${macroTf})`;
+      return d;
     }
-  }
-
-  if (!signal) {
-    const action = ind.e20 > ind.e50 && ind.rsi < 70 ? 'BUY' : ind.e20 < ind.e50 && ind.rsi > 30 ? 'SELL' : 'WAIT';
-    const d = action === 'BUY' ? 1 : -1;
-    signal = {
-      action,
-      entry: +ind.last.toFixed(2),
-      sl: +(ind.last - d * ind.atr * 1.5).toFixed(2),
-      tp1: +(ind.last + d * ind.atr * 2).toFixed(2),
-      tp2: +(ind.last + d * ind.atr * 3.5).toFixed(2),
-      reason_km: 'គណនាបណ្តោះអាសន្នតាម EMA20/50 + RSI + ATR (មិនមាន Gemini API Key ឬបរាជ័យហៅ API)'
-    };
-  }
-
-  const badge = document.getElementById('sigBadge');
-  badge.textContent = signal.action;
-  badge.className = 'sig ' + signal.action;
-  document.getElementById('out').textContent = JSON.stringify(signal, null, 2);
+  } catch (_) {}
+  const manual = Number(document.getElementById("priceInput").value) || currentPrice;
+  setPrice(manual, "▲ ប្រើតម្លៃ Manual/Local (មិនទាន់ភ្ជាប់ Backend /api/scan)");
+  return null;
 }
 
-refreshPrice();
+async function fullLiveScan() {
+  document.getElementById("statusBar").textContent = "⏳ កំពុងស្កេន LIVE...";
+  const data = await syncPrice();
+  const card = document.getElementById("signalCard");
+  const tag = document.getElementById("sigTag");
+  const txt = document.getElementById("sigText");
+  card.style.display = "block";
+
+  if (data?.signal) {
+    const s = data.signal;
+    tag.textContent = s.action || "WAIT";
+    tag.className = `sig-tag ${s.action || "WAIT"}`;
+    txt.textContent = JSON.stringify({ tf: `${entryTf}/${macroTf}`, ...s, indicators: data.indicators }, null, 2);
+  } else {
+    tag.textContent = "WAIT";
+    tag.className = "sig-tag WAIT";
+    txt.textContent = `តម្លៃ: ${currentPrice.toFixed(2)} • សូមដំណើរការ Backend (/api/scan) ដើម្បីទទួល AI Signal ពិត។`;
+  }
+}
+
+setPrice(currentPrice);
 </script>
 </body>
 </html>
